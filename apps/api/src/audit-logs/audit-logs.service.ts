@@ -30,16 +30,25 @@ export class AuditLogsService {
         }
 
         const [data, total] = await Promise.all([
-            this.prisma.auditLog.findMany({
-                where,
-                orderBy,
-                skip,
-                take: limit
-            }),
-            this.prisma.auditLog.count({
-                where
-            })
-        ])
+          this.prisma.auditLog.findMany({
+            where,
+            orderBy,
+            skip,
+            take: limit,
+            include: {
+              actor: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                },
+              },
+            },
+          }),
+          this.prisma.auditLog.count({
+            where,
+          }),
+        ]);
 
         return {
             data,

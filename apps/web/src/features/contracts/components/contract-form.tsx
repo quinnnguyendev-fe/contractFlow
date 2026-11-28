@@ -32,9 +32,11 @@ export function ContractForm({
   contractId,
   initialValues,
 }: ContractFormProps) {
-  const [formData, setFormData] = useState<CreateContractInput>(
-    initialValues ?? initialFormData,
-  );
+  const [formData, setFormData] = useState<CreateContractInput>({
+    ...initialFormData,
+    ...initialValues,
+    contractType: initialValues?.contractType || "",
+  });
   const [errors, setErrors] = useState<ContractFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);

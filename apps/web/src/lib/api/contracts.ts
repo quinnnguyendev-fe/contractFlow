@@ -131,7 +131,7 @@ export async function updateContractStatus(
   id: string,
   status: ContractStatusAction,
 ): Promise<Contract> {
-  const contract = await apiClient<ApiContract>(`/contracts/${id}`, {
+  const contract = await apiClient<ApiContract>(`/contracts/${id}/status`, {
     method: "PATCH",
     body: JSON.stringify({ status }),
   });

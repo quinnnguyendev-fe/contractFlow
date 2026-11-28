@@ -13,10 +13,12 @@ import { CurrentUser, getCurrentUser } from "@/lib/auth/current-user";
 import { useEffect, useState } from "react";
 
 const statusStyles: Record<string, string> = {
-  PENDING: "bg-yellow-100 text-yellow-800",
-  APPROVED: "bg-green-100 text-green-800",
-  REJECTED: "bg-red-100 text-red-800",
-  CANCELLED: "bg-gray-100 text-gray-800",
+  PENDING:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+  APPROVED:
+    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+  REJECTED: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+  CANCELLED: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300",
 };
 export default function ApprovalsPage() {
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -29,6 +31,12 @@ export default function ApprovalsPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [selectedApproverId, setSelectedApproverId] = useState("");
   const [creatingApproval, setCreatingApproval] = useState(false);
+  const [updatingApprovalId, setUpdatingApprovalId] = useState<string | null>(
+    null,
+  );
+  const [approvalComments, setApprovalComments] = useState<
+    Record<string, string>
+  >({});
 
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
 
@@ -90,9 +98,9 @@ export default function ApprovalsPage() {
     loadContracts();
   }, [selectedContractId]);
 
-  const selectedContract = contracts.find((contract) => {
-    contract.id === selectedContractId;
-  });
+  const selectedContract = contracts.find(
+    (contract) => contract.id === selectedContractId,
+  );
 
   useEffect(() => {
     setCurrentUser(getCurrentUser());
@@ -107,16 +115,22 @@ export default function ApprovalsPage() {
         </p>
       </div>
 
-      <div className="rouned-lg border bg-card p-4">
+      <div className="rounded-lg border bg-card p-4">
         <label htmlFor="contract" className="mb-2 block text-sm font-medium">
           Contract
         </label>
 
-        <select>
+        <select
+          id="contract"
+          value={selectedContractId}
+          onChange={(e) => setSelectedContractId(e.target.value)}
+          disabled={loadingContracts || contracts.length === 0}
+          className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+        >
           {loadingContracts ? (
-            <option>Loading contracts...</option>
+            <option value="">Loading contracts...</option>
           ) : contracts.length === 0 ? (
-            <option>No contracts available</option>
+            <option value="">No contracts available</option>
           ) : (
             contracts.map((contract) => (
               <option key={contract.id} value={contract.id}>
@@ -125,6 +139,10 @@ export default function ApprovalsPage() {
             ))
           )}
         </select>
+
+        {loadingContracts && (
+          <div className="mt-2 h-2 w-32 animate-pulse rounded bg-muted" />
+        )}
       </div>
 
       {error ? (
@@ -135,6 +153,18 @@ export default function ApprovalsPage() {
         ""
       )}
 
+      {!loadingContracts && contracts.length === 0 && !error && (
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-12 text-center">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+            <span className="text-xl">📄</span>
+            <h2 className="font-semibold">No contracts available</h2>
+            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+              There are no contracts available for approval yet.
+            </p>
+          </div>
+        </div>
+      )}
+
       {selectedContract && (
         <div className="rounded-lg border bg-card">
           <div className="border-b p-4">
@@ -143,22 +173,56 @@ export default function ApprovalsPage() {
                 {selectedContract.contractNumber}
               </span>
               <h2 className="font-semibold">{selectedContract.title}</h2>
-              <span className="text-sm text-muted-foreground">
-                Status:{selectedContract.status.toUpperCase()}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">Status:</span>
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium 
+                    ${
+                      selectedContract.status === "pending"
+                        ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
+                        : selectedContract.status === "active"
+                          ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                          : selectedContract.status === "draft"
+                            ? "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+                            : "bg-muted text-muted-foreground"
+                    }`}
+                >
+                  {selectedContract.status.toUpperCase()}
+                </span>
+              </div>
             </div>
           </div>
 
           <div className="p-4">
             {loadingApprovals ? (
-              <p className="text-sm text-muted-foreground">
-                Loading approvals...
-              </p>
+              <div className="space-y-4">
+                {[1, 2].map((item) => (
+                  <div
+                    key={item}
+                    className="animate-pulse rounded-md border p-4"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="space-y-2">
+                        <div className="h-4 w-24 rounded bg-muted" />
+                        <div className="h-4 w-48 rounded bg-muted" />
+                      </div>
+                      <div className="h-6 w-20 rounded-full bg-muted" />
+                    </div>
+                    <div className="mt-4 h-3 w-32 rounded bg-muted" />
+                  </div>
+                ))}
+              </div>
             ) : approvals.length === 0 ? (
-              <div className="rounded-md border border-dash p-8 text-center">
-                <p className="font-medium">No approvals</p>
-                <p className="mt-1 text-sm text-muted-foreground">
+              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-12 text-center">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                  <span className="text-xl">📋</span>
+                </div>
+
+                <h3 className="font-semibold">No approval requests</h3>
+
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                   This contract does not have any approval requests yet.
+                  Approval requests will appear here once they are created.
                 </p>
               </div>
             ) : (
@@ -169,7 +233,12 @@ export default function ApprovalsPage() {
                       <div>
                         <p className="text-sm font-medium">Approver</p>
                         <p className="text-sm text-muted-foreground">
-                          {approval.approverId}
+                          {users.find((user) => user.id === approval.approverId)
+                            ?.name ||
+                            users.find(
+                              (user) => user.id === approval.approverId,
+                            )?.email ||
+                            approval.approverId}
                         </p>
                       </div>
 
@@ -194,6 +263,13 @@ export default function ApprovalsPage() {
                         <div className="mt-4 space-y-3 border-t pt-4">
                           <textarea
                             id={`comment-${approval.id}`}
+                            value={approvalComments[approval.id] ?? ""}
+                            onChange={(e) =>
+                              setApprovalComments((prev) => ({
+                                ...prev,
+                                [approval.id]: e.target.value,
+                              }))
+                            }
                             placeholder="Add a comment..."
                             className="min-h-20 w-full rounded-md border bg-background px-3 py-2 text-sm"
                           />
@@ -201,12 +277,9 @@ export default function ApprovalsPage() {
                           <div className="flex gap-2">
                             <button
                               type="button"
-                              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                               onClick={async () => {
-                                const textarea = document.getElementById(
-                                  `comment-${approval.id}`,
-                                ) as HTMLTextAreaElement | null;
-
+                                setUpdatingApprovalId(approval.id);
                                 try {
                                   setError("");
                                   await updateApproval(
@@ -214,9 +287,16 @@ export default function ApprovalsPage() {
                                     approval.id,
                                     {
                                       status: "APPROVED",
-                                      comment: textarea?.value || undefined,
+                                      comment:
+                                        approvalComments[approval.id]?.trim() ||
+                                        undefined,
                                     },
                                   );
+
+                                  setApprovalComments((prev) => ({
+                                    ...prev,
+                                    [approval.id]: "",
+                                  }));
 
                                   const data =
                                     await getContractApprovals(
@@ -229,20 +309,22 @@ export default function ApprovalsPage() {
                                       ? error.message
                                       : "Failed to approve request",
                                   );
+                                } finally {
+                                  setUpdatingApprovalId(null);
                                 }
                               }}
+                              disabled={updatingApprovalId === approval.id}
                             >
-                              Approve
+                              {updatingApprovalId === approval.id
+                                ? "Processing..."
+                                : "Approve"}
                             </button>
 
                             <button
                               type="button"
-                              className="rounded-md border border-destructive px-4 py-2 text-sm font-medium text-destructive"
+                              className="rounded-md border border-destructive px-4 py-2 text-sm font-medium text-destructive disabled:cursor-not-allowed disabled:opacity-50"
                               onClick={async () => {
-                                const textarea = document.getElementById(
-                                  `comment-${approval.id}`,
-                                ) as HTMLTextAreaElement | null;
-
+                                setUpdatingApprovalId(approval.id);
                                 try {
                                   setError("");
                                   await updateApproval(
@@ -250,9 +332,16 @@ export default function ApprovalsPage() {
                                     approval.id,
                                     {
                                       status: "REJECTED",
-                                      comment: textarea?.value || undefined,
+                                      comment:
+                                        approvalComments[approval.id]?.trim() ||
+                                        undefined,
                                     },
                                   );
+
+                                  setApprovalComments((prev) => ({
+                                    ...prev,
+                                    [approval.id]: "",
+                                  }));
 
                                   const data =
                                     await getContractApprovals(
@@ -265,10 +354,15 @@ export default function ApprovalsPage() {
                                       ? error.message
                                       : "Failed to reject request",
                                   );
+                                } finally {
+                                  setUpdatingApprovalId(null);
                                 }
                               }}
+                              disabled={updatingApprovalId === approval.id}
                             >
-                              Reject
+                              {updatingApprovalId === approval.id
+                                ? "Processing..."
+                                : "Reject"}
                             </button>
                           </div>
                         </div>
@@ -313,13 +407,20 @@ export default function ApprovalsPage() {
                   <option value="">Select an approver</option>
 
                   {users
-                    .filter((user) => user.id !== selectedContract.id)
+                    .filter((user) => user.id !== currentUser?.id)
                     .map((user) => (
                       <option key={user.id} value={user.id}>
-                        {user.email} - {user.role}
+                        {user.name || user.email} - {user.role}
                       </option>
                     ))}
                 </select>
+
+                {users.filter((user) => user.id !== currentUser?.id).length ===
+                  0 && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    No other user available to assign as a approver.
+                  </p>
+                )}
               </div>
 
               <button

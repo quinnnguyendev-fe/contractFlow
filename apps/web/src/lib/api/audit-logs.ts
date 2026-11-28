@@ -1,15 +1,20 @@
 import { apiClient } from "./client"
 
 export type AuditLog = {
-    id: string,
-    organizationId: string,
-    actorId: string,
-    action: string,
-    entityType: string,
-    entityId: string,
-    metadata: Record<string, unknown> | null,
-    createdAt: string
-}
+  id: string;
+  organizationId: string;
+  actorId: string;
+  actor: {
+    id: string;
+    name: string | null;
+    email: string;
+  };
+  action: string;
+  entityType: string;
+  entityId: string;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+};
 
 export type AuditLogResponse = {
     data: AuditLog[],

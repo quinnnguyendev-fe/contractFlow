@@ -90,6 +90,15 @@ export default function AuditLogsPage() {
     loadAuditLogs();
   }, [action, entityType, sortOrder, page]);
 
+  const metadata = selectedLog?.metadata;
+
+  const comment =
+    typeof metadata?.comment === "string" ? metadata.comment : null;
+  const fromStatus =
+    typeof metadata?.fromStatus === "string" ? metadata.fromStatus : null;
+  const toStatus =
+    typeof metadata?.toStatus === "string" ? metadata.toStatus : null;
+
   return (
     <div className="space-y-6">
       <div>
@@ -242,7 +251,7 @@ export default function AuditLogsPage() {
 
                     <td className="px-4 py-4 whitespace-nowrap">
                       <span className="rounded-md border px-2.5 py-1 text-xs font-medium">
-                        {log.entityType}
+                        {log.entityType?.toUpperCase()}
                       </span>
                     </td>
 
@@ -256,12 +265,14 @@ export default function AuditLogsPage() {
                     </td>
 
                     <td className="px-4 py-4">
-                      <span
-                        className="block max-w-[280px] truncate font-mono text-xs text-muted-foreground"
-                        title={log.actorId}
-                      >
-                        {log.actorId}
-                      </span>
+                      <div className="block max-w-[280px]">
+                        <p className="truncate text-sm font-medium">
+                          {log.actor.name?.trim() || log.actor.email}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {log.actor.email}
+                        </p>
+                      </div>
                     </td>
 
                     <td className="px-4 py-4 whitespace-nowrap text-muted-foreground">
@@ -376,12 +387,43 @@ export default function AuditLogsPage() {
                 </div>
               </div>
 
-              <div>
-                <p className="mb-2 text-sm text-muted-foreground">Metadata</p>
+              <div className="space-y-4">
+                {comment && (
+                  <div>
+                    <p className="mb-2 text-sm text-muted-foreground">
+                      Comment
+                    </p>
+                    <div className="rounded-md border bg-muted/40 p-3 text-sm">
+                      {String(comment)}
+                    </div>
+                  </div>
+                )}
 
-                <pre className="max-h-[320px] overflow-auto rounded-md border bg-muted/40 p-4 font-mono text-xs leading-5">
-                  {JSON.stringify(selectedLog.metadata, null, 2)}
-                </pre>
+                {fromStatus ||
+                  (toStatus && (
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      {fromStatus && (
+                        <div>
+                          <p className="text-muted-foreground">From Status</p>
+                          <p className="mt-1 font-medium">
+                            {String(fromStatus)}
+                          </p>
+                        </div>
+                      )}
+                      {toStatus && (
+                        <div>
+                          <p className="text-muted-foreground">To Status</p>
+                          <p className="mt-1 font-medium">{String(toStatus)}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                <div>
+                  <p className="mb-2 text-sm text-muted-foreground">Metadata</p>
+                  <pre className="max-h-[320px] overflow-auto rounded-md border bg-muted/40 p-4 font-mono text-xs leading-5">
+                    {JSON.stringify(selectedLog.metadata, null, 2)}
+                  </pre>
+                </div>
               </div>
 
               <div className="text-sm">
