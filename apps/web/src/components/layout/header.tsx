@@ -1,7 +1,8 @@
 "use client";
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
 import { useRouter } from "next/navigation";
+import { NotificationsPopover } from "../notifications-popover";
 
 export function Header() {
   const router = useRouter();
@@ -26,13 +27,7 @@ export function Header() {
         >
           <Search className="size-5" />
         </button>
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-        >
-          <Bell className="size-5" />
-        </button>
+        <NotificationsPopover />
         <button
           type="button"
           aria-label="Logout"

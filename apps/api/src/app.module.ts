@@ -7,6 +7,7 @@ import { OrganizationContextService } from './organization/organization-context/
 import { OrganizationModule } from './organization/organization.module.js';
 import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
 import { UsersModule } from './users/users.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { UsersModule } from './users/users.module.js';
     OrganizationModule,
     AuditLogsModule,
     UsersModule,
+    NotificationsModule,
   ],
   providers: [OrganizationContextService],
 })

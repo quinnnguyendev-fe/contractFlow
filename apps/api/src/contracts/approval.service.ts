@@ -87,6 +87,18 @@ export class ApprovalService {
         },
       });
 
+      await tx.notification.create({
+        data: {
+          userId: dto.approverId,
+          organizationId: contract.organizationId,
+          type: 'APPROVAL_ASSIGNED',
+          title: 'New Approval Assigned',
+          message: `You have been assigned to approve contract ${contract.contractNumber}: ${contract.title}.`,
+          entityType: 'APPROVAL',
+          entityId: created.id,
+        },
+      });
+
       return created;
     });
 
@@ -195,6 +207,32 @@ export class ApprovalService {
           },
         },
       });
+
+      const memberships = await tx.membership.findMany({
+        where: {
+          organizationId: contract.organizationId,
+          userId: {
+            not: actorId,
+          },
+        },
+        select: {
+          userId: true,
+        },
+      });
+
+      if (memberships.length > 0) {
+        await tx.notification.createMany({
+          data: memberships.map((membership) => ({
+            userId: membership.userId,
+            organizationId: contract.organizationId,
+            type: 'APPROVAL_STATUS_CHANGED' as const,
+            title: 'Approval Status Changed',
+            message: `Approval for contract ${contract.contractNumber} was ${dto.status.toLowerCase()}`,
+            entityType: 'APPROVAL',
+            entityId: approval.id,
+          })),
+        });
+      }
 
       if (dto.status === 'APPROVED') {
         const [totalApprovals, nonApprovedApprovals] = await Promise.all([

@@ -12,12 +12,14 @@ import { QueryContractDto } from './dto/query-contract.dto/query-contract.dto.js
 import { Prisma } from '../generated/prisma/client.js';
 import { UpdateContractStatusDto } from './dto/update-contract-status.dto/update-contract-status.dto.js';
 import { CONTRACT_STATUS_TRANSITIONS } from './constants/contract-status-transition.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 @Injectable()
 export class ContractsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly organizationContextService: OrganizationContextService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   async findAll(userId: string, query: QueryContractDto) {
@@ -290,6 +292,32 @@ export class ContractsService {
           },
         },
       });
+
+      const memberships = await tx.membership.findMany({
+        where: {
+          organizationId: contract.organizationId,
+          userId: {
+            not: actorId,
+          },
+        },
+        select: {
+          userId: true,
+        },
+      });
+
+      if (memberships.length > 0) {
+        await tx.notification.createMany({
+          data: memberships.map((membership) => ({
+            userId: membership.userId,
+            organizationId: contract.organizationId,
+            type: 'CONTRACT_STATUS_CHANGED' as const,
+            title: 'Contract Status Changed',
+            message: `Contract ${contract.contractNumber} changed from ${contract.status} to ${dto.status}`,
+            entityType: 'CONTRACT',
+            entityId: contract.id,
+          })),
+        });
+      }
       return updated;
     });
 
