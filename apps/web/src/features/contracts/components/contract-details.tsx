@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Contract } from "../lib/types";
+import type { Contract } from "../lib/types";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +32,12 @@ import {
   Pencil,
   User,
 } from "lucide-react";
+import {
+  contractAuditMetadata,
+  contractDetailFieldMetadata,
+  contractPeriodMetadata,
+  contractStatusMetadata,
+} from "../lib/contract-metadata";
 
 interface ContractDetailsProps {
   id: string;
@@ -43,52 +49,6 @@ type StatusAction =
   | "EXPIRED"
   | "TERMINATED"
   | "ARCHIVED";
-
-function getStatusStyle(status: Contract["status"]) {
-  switch (status) {
-    case "active":
-      return {
-        label: "Active",
-        className:
-          "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300",
-      };
-    case "draft":
-      return {
-        label: "Draft",
-        className:
-          "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300",
-      };
-    case "pending":
-      return {
-        label: "Pending",
-        className:
-          "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300",
-      };
-    case "expired":
-      return {
-        label: "Expired",
-        className:
-          "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900 dark:bg-orange-950 dark:text-orange-300",
-      };
-    case "terminated":
-      return {
-        label: "Terminated",
-        className:
-          "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300",
-      };
-    case "archived":
-      return {
-        label: "Archived",
-        className:
-          "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400",
-      };
-    default:
-      return {
-        label: status,
-        className: "",
-      };
-  }
-}
 
 function DetailItem({
   label,
@@ -229,7 +189,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
     );
   }
 
-  const status = getStatusStyle(contract.status);
+  const status = contractStatusMetadata[contract.status];
 
   return (
     <div className="space-y-6">
@@ -322,13 +282,13 @@ export function ContractDetails({ id }: ContractDetailsProps) {
         </CardHeader>
 
         <CardContent className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <DetailItem label="Contract Number" value={contract.contractNumber} />
-
-          <DetailItem label="Contract Title" value={contract.title} />
-
-          <DetailItem label="Counterparty" value={contract.counterparty} />
-
-          <DetailItem label="Contract Type" value={contract.contractType} />
+          {contractDetailFieldMetadata.map((field) => (
+            <DetailItem
+              key={field.name}
+              label={field.label}
+              value={contract[field.name]}
+            />
+          ))}
 
           <DetailItem
             label="Status"
@@ -350,8 +310,13 @@ export function ContractDetails({ id }: ContractDetailsProps) {
         </CardHeader>
 
         <CardContent className="grid gap-6 sm:grid-cols-2">
-          <DetailItem label="Start Date" value={contract.startDate} />
-          <DetailItem label="End Date" value={contract.endDate} />
+          {contractPeriodMetadata.map((field) => (
+            <DetailItem
+              key={field.name}
+              label={field.label}
+              value={contract[field.name]}
+            />
+          ))}
         </CardContent>
       </Card>
 
@@ -364,15 +329,17 @@ export function ContractDetails({ id }: ContractDetailsProps) {
         </CardHeader>
 
         <CardContent className="grid gap-6 sm:grid-cols-2">
-          <DetailItem
-            label="Created At"
-            value={formatDate(contract.createdAt)}
-          />
-
-          <DetailItem
-            label="Updated At"
-            value={formatDate(contract.updatedAt)}
-          />
+          {contractAuditMetadata.map((field) => (
+            <DetailItem
+              key={field.name}
+              label={field.label}
+              value={
+                field.format === "date"
+                  ? formatDate(contract[field.name])
+                  : contract[field.name]
+              }
+            />
+          ))}
         </CardContent>
       </Card>
 

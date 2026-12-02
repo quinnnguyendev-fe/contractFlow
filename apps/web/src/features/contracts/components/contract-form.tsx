@@ -7,6 +7,11 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { createContract, updateContract } from "@/lib/api/contracts";
 import { AlertCircle } from "lucide-react";
+import {
+  contractFormMetadata,
+  contractValidationMetadata,
+  type ContractFieldMetadata,
+} from "../lib/contract-metadata";
 
 interface ContractFormProps {
   mode: "create" | "edit";
@@ -63,48 +68,45 @@ export function ContractForm({
   function validateForm(): boolean {
     const nextErrors: ContractFormErrors = {};
 
-    if (!formData.contractNumber.trim()) {
-      nextErrors.contractNumber = "Contract number is required";
+    for (const field of contractFormMetadata) {
+      const value = formData[field.name];
+
+      const isEmpty =
+        typeof value === "string"
+          ? !value.trim()
+          : value === null || value === undefined;
+
+      if (field.required && isEmpty) {
+        nextErrors[field.name] =
+          field.validation?.required ?? `${field.label} is required`;
+      }
     }
 
-    if (!formData.title.trim()) {
-      nextErrors.title = "Contract title is required";
-    }
+    for (const rule of contractValidationMetadata) {
+      const value = formData[rule.name];
 
-    if (!formData.counterparty.trim()) {
-      nextErrors.counterparty = "Counterparty is required";
-    }
+      if (rule.rule === "min") {
+        if (typeof value !== "number" || value <= (rule.value ?? 0)) {
+          nextErrors[rule.name] = rule.message;
+        }
+      }
 
-    if (!formData.contractType.trim()) {
-      nextErrors.contractType = "Contract type is required";
-    }
+      if (rule.rule === "dateAfter" && rule.compareWith) {
+        const compareValue = formData[rule.compareWith];
 
-    if (!formData.currency.trim()) {
-      nextErrors.currency = "Currency is required";
-    }
-
-    if (!Number.isFinite(formData.value) || formData.value <= 0) {
-      nextErrors.value = "Contract value must be greater than 0";
-    }
-
-    if (!formData.startDate) {
-      nextErrors.startDate = "Start date is required";
-    }
-
-    if (!formData.endDate) {
-      nextErrors.endDate = "End date is required";
-    }
-
-    if (
-      formData.startDate &&
-      formData.endDate &&
-      formData.endDate < formData.startDate
-    ) {
-      nextErrors.endDate = "End date cannot be before start date";
+        if (
+          typeof value === "string" &&
+          typeof compareValue === "string" &&
+          value &&
+          compareValue &&
+          value < compareValue
+        ) {
+          nextErrors[rule.name] = rule.message;
+        }
+      }
     }
 
     setErrors(nextErrors);
-
     return Object.keys(nextErrors).length === 0;
   }
 
@@ -174,114 +176,36 @@ export function ContractForm({
     );
   }
 
+  function renderField(field: ContractFieldMetadata) {
+    const value = formData[field.name];
+    return (
+      <div key={field.name} className="space-y-2">
+        <Label htmlFor={field.name}>{field.label}</Label>
+        <Input
+          id={field.name}
+          type={field.type}
+          required={field.required}
+          value={value}
+          placeholder={field.placeholder}
+          readOnly={mode === "edit" && field.readOnlyOnEdit}
+          min={field.min}
+          step={field.step}
+          aria-invalid={Boolean(errors[field.name])}
+          onChange={(e) => {
+            const nextValue =
+              field.type === "number" ? Number(e.target.value) : e.target.value;
+            handleChange(field.name, nextValue);
+          }}
+        />
+        {renderError(field.name)}
+      </div>
+    );
+  }
+
   return (
     <form className="space-y-8" onSubmit={handleSubmit} noValidate>
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="contractNumber">Contract Number</Label>
-          <Input
-            id="contractNumber"
-            value={formData.contractNumber}
-            readOnly={mode === "edit"}
-            aria-invalid={Boolean(errors.contractNumber)}
-            onChange={(e) => handleChange("contractNumber", e.target.value)}
-            placeholder="e.g. CT-2026-001"
-          />
-          {renderError("contractNumber")}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="title">Contract Title</Label>
-          <Input
-            id="title"
-            aria-invalid={Boolean(errors.title)}
-            value={formData.title}
-            onChange={(event) => handleChange("title", event.target.value)}
-            placeholder="e.g. Software Development Agreement"
-          />
-          {renderError("title")}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="counterparty">Counterparty</Label>
-          <Input
-            id="counterparty"
-            value={formData.counterparty}
-            aria-invalid={Boolean(errors.counterparty)}
-            onChange={(event) =>
-              handleChange("counterparty", event.target.value)
-            }
-            placeholder="Enter company or partner name"
-          />
-          {renderError("counterparty")}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="contractType">Contract Type</Label>
-          <Input
-            id="contractType"
-            value={formData.contractType}
-            aria-invalid={Boolean(errors.contractType)}
-            onChange={(event) =>
-              handleChange("contractType", event.target.value)
-            }
-            placeholder="e.g. Service Agreement"
-          />
-          {renderError("contractType")}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="value">Contract Value</Label>
-          <Input
-            id="value"
-            type="number"
-            min="0"
-            step="0.01"
-            value={formData.value}
-            aria-invalid={Boolean(errors.value)}
-            onChange={(event) =>
-              handleChange("value", Number(event.target.value))
-            }
-            placeholder="Enter contract value"
-          />
-          {renderError("value")}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="currency">Currency</Label>
-          <Input
-            id="currency"
-            value={formData.currency}
-            aria-invalid={Boolean(errors.currency)}
-            onChange={(event) => handleChange("currency", event.target.value)}
-            placeholder="e.g. USD"
-          />
-          {renderError("currency")}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="startDate">Start Date</Label>
-          <Input
-            id="startDate"
-            type="date"
-            aria-invalid={Boolean(errors.startDate)}
-            value={formData.startDate}
-            onChange={(event) => handleChange("startDate", event.target.value)}
-          />
-          {renderError("startDate")}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="endDate">End Date</Label>
-          <Input
-            id="endDate"
-            type="date"
-            value={formData.endDate}
-            aria-invalid={Boolean(errors.endDate)}
-            onChange={(event) => handleChange("endDate", event.target.value)}
-          />
-          {renderError("endDate")}
-        </div>
+        {contractFormMetadata.map(renderField)}
       </div>
 
       {submitError && (
