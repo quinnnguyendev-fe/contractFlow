@@ -13,7 +13,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "./ui/popover";
-import { Bell, Check, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck } from "lucide-react";
 import { Button } from "./ui/button";
 
 export function NotificationsPopover() {
