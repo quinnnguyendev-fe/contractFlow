@@ -20,6 +20,10 @@ export class UsersService {
     const organizationIds =
       await this.organizationContext.getOrganizationIds(userId);
 
+    if (organizationIds.length === 0) {
+      return [];
+    }
+
     return this.prisma.user.findMany({
       where: {
         memberships: {
@@ -97,10 +101,16 @@ export class UsersService {
     });
   }
 
-  async create(userId: string, dto: CreateUserDto) {
-    const organizationIds =
-      await this.organizationContext.getOrganizationIds(userId);
-    const organizationId = organizationIds[0];
+  async create(userId: string, organizationId: string, dto: CreateUserDto) {
+    const hasMembership = await this.organizationContext.hasMembership(
+      userId,
+      organizationId,
+    );
+
+    if (!hasMembership) {
+      throw new NotFoundException('Organization not found');
+    }
+
     const existingUser = await this.prisma.user.findUnique({
       where: {
         email: dto.email,

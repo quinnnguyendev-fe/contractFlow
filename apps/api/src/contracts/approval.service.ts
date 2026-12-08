@@ -33,6 +33,15 @@ export class ApprovalService {
       throw new NotFoundException('Contract not found');
     }
 
+    const hasMembership = await this.organizationContextService.hasMembership(
+      actorId,
+      contract.organizationId,
+    );
+
+    if (!hasMembership) {
+      throw new ForbiddenException('Organization membership required');
+    }
+
     if (contract.status !== 'PENDING') {
       throw new ConflictException(
         'Approvals can only be created for pending contracts',

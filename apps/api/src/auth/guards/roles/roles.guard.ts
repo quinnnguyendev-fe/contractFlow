@@ -6,11 +6,11 @@ import { ROLES_KEY } from '../../decorators/roles.decorator/roles.decorator.js';
 
 interface AuthenticatedRequest {
   user: {
-    userId: string,
-    email: string,
-    organizationId: string,
-    role: Role
-  }
+    userId: string;
+    email: string;
+    organizationId: string;
+    role: Role;
+  };
 }
 
 @Injectable()
@@ -20,17 +20,18 @@ export class RolesGuard implements CanActivate {
   canActivate(
     context: ExecutionContext,
   ): boolean | Promise<boolean> | Observable<boolean> {
+    const requiredRoles = this.reflector.getAllAndOverride<Role[]>(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
-    const requiredRoles = this.reflector.getAllAndOverride<Role[]>(
-      ROLES_KEY,
-      [context.getHandler(), context.getClass()]
-    )
+    if (!requiredRoles || requiredRoles.length === 0) return true;
 
-    if(!requiredRoles || requiredRoles.length === 0) return true
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const user = request.user;
 
-    const request = context.switchToHttp().getRequest<AuthenticatedRequest>()
-    const user = request.user
+    if (!user) return false;
 
-    return requiredRoles.includes(user.role)
+    return requiredRoles.includes(user.role);
   }
 }

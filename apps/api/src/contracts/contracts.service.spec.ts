@@ -35,6 +35,7 @@ describe('ContractsService', () => {
 
   const organizationContextServiceMock = {
     getOrganizationIds: vi.fn(),
+    hasMembership: vi.fn().mockResolvedValue(true),
   };
 
   const notificationsServiceMock = {
@@ -195,6 +196,21 @@ describe('ContractsService', () => {
       await expect(
         service.findOne('user-1', 'missing-contract'),
       ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should not allow access to a contract from another organization', async () => {
+      prismaMock.contract.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.findOne('user-1', 'contract-other-org'),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(prismaMock.contract.findFirst).toHaveBeenCalledWith({
+        where: {
+          id: 'contract-other-org',
+          organizationId: { in: ['org-1'] },
+        },
+      });
     });
   });
 

@@ -26,6 +26,18 @@ export class ContractsService {
     const organizationIds =
       await this.organizationContextService.getOrganizationIds(userId);
 
+    if (organizationIds.length === 0) {
+      return {
+        data: [],
+        meta: {
+          page: query.page ?? 1,
+          limit: query.limit ?? 20,
+          total: 0,
+          totalPages: 0,
+        },
+      };
+    }
+
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
@@ -118,6 +130,14 @@ export class ContractsService {
     organizationId: string,
     dto: CreateContractDto,
   ) {
+    const hasMembership = await this.organizationContextService.hasMembership(
+      actorId,
+      organizationId,
+    );
+
+    if (!hasMembership) {
+      throw new NotFoundException('Organization not found');
+    }
     try {
       return await this.prisma.$transaction(async (tx) => {
         const contract = await tx.contract.create({

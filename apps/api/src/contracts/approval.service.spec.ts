@@ -40,6 +40,7 @@ describe('ApprovalService', () => {
 
   const organizationContextServiceMock = {
     getOrganizationIds: vi.fn(),
+    hasMembership: vi.fn().mockResolvedValue(true),
   };
 
   beforeEach(async () => {
@@ -211,6 +212,15 @@ describe('ApprovalService', () => {
           approverId: 'user-2',
         }),
       ).rejects.toThrow(NotFoundException);
+
+      expect(prismaMock.contract.findFirst).toHaveBeenCalledWith({
+        where: {
+          id: 'contract-1',
+          organizationId: {
+            in: ['org-1'],
+          },
+        },
+      });
 
       expect(prismaMock.membership.findFirst).not.toHaveBeenCalled();
       expect(prismaMock.approval.create).not.toHaveBeenCalled();

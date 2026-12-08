@@ -31,12 +31,16 @@ export class UsersController {
 
   @Get()
   findAll(@Req() req: any) {
-    return this.usersService.findAll(req.user.sub);
+    return this.usersService.findAll(req.user.userId);
   }
 
   @Post()
   @Roles(Role.OWNER, Role.ADMIN)
   create(@Req() req: any, @Body() dto: CreateUserDto) {
-    return this.usersService.create(req.user.sub, dto);
+    return this.usersService.create(
+      req.user.userId,
+      req.user.organizationId,
+      dto,
+    );
   }
 }
