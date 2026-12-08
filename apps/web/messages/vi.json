@@ -1,0 +1,380 @@
+{
+  "Common": {
+    "dashboard": "Tổng quan"
+  },
+  "Login": {
+    "title": "Đăng nhập",
+    "description": "Đăng nhập để truy cập ContractFlow",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "loading": "Đang đăng nhập...",
+    "error": "Email hoặc mật khẩu không chính xác"
+  },
+  "Dashboard": {
+    "welcome": "Chào mừng bạn trở lại",
+    "description": "Quản lý hợp đồng và theo dõi tiến độ phê duyệt.",
+    "viewContracts": "Xem hợp đồng",
+    "overview": "Tổng quan",
+    "overviewDescription": "Tóm tắt hoạt động hợp đồng của tổ chức.",
+    "activity": "Hoạt động",
+    "activityDescription": "Theo dõi những cập nhật hợp đồng mới nhất."
+  },
+  "ContractStats": {
+    "unavailable": "Không khả dụng",
+    "total": {
+      "title": "Tổng số hợp đồng",
+      "description": "Tất cả hợp đồng trong tổ chức"
+    },
+    "active": {
+      "title": "Hợp đồng đang hiệu lực",
+      "description": "Hiện đang có hiệu lực"
+    },
+    "pending": {
+      "title": "Chờ phê duyệt",
+      "description": "Đang chờ phê duyệt"
+    },
+    "expiringSoon": {
+      "title": "Sắp hết hạn",
+      "description": "Trong vòng 30 ngày tới"
+    }
+  },
+  "RecentContracts": {
+    "title": "Hợp đồng gần đây",
+    "description": "Tổng quan các hợp đồng được cập nhật gần đây.",
+    "viewAll": "Xem tất cả",
+    "contracts": "Hợp đồng",
+    "counterparty": "Đối tác",
+    "tableStatus": "Trạng thái",
+    "endDate": "Ngày kết thúc",
+    "loadError": "Không thể tải danh sách hợp đồng gần đây.",
+    "emptyTitle": "Chưa có hợp đồng nào.",
+    "emptyDescription": "Tạo hợp đồng đầu tiên để bắt đầu.",
+    "status": {
+      "active": "Đang hiệu lực",
+      "pending": "Chờ phê duyệt",
+      "draft": "Bản nháp",
+      "expired": "Đã hết hạn",
+      "terminated": "Đã chấm dứt",
+      "archived": "Đã lưu trữ"
+    }
+  },
+  "Contracts": {
+    "title": "Hợp đồng",
+    "description": "Quản lý và theo dõi các hợp đồng của tổ chức.",
+    "createContract": "Tạo hợp đồng",
+    "loadErrorTitle": "Không thể tải hợp đồng",
+    "loadError": "Đã xảy ra lỗi khi tải hợp đồng. Vui lòng thử lại.",
+    "emptyTitle": "Chưa có hợp đồng nào",
+    "emptyDescription": "Tạo hợp đồng đầu tiên để bắt đầu quản lý các thỏa thuận của tổ chức.",
+    "tableTitle": "Tất cả hợp đồng",
+    "tableDescription": "Tìm kiếm, lọc và quản lý hợp đồng của tổ chức.",
+    "totalCount": "Tổng cộng {count}",
+    "searchPlaceholder": "Tìm kiếm hợp đồng...",
+    "searchLabel": "Tìm kiếm hợp đồng",
+    "statusFilterLabel": "Lọc hợp đồng theo trạng thái",
+    "showingResults": "Hiển thị {start}–{end} trong tổng số {total} hợp đồng",
+    "clearFilters": "Xóa bộ lọc",
+    "noResultsTitle": "Không tìm thấy hợp đồng.",
+    "noResultsDescription": "Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.",
+    "pageInfo": "Trang {current}/{total}",
+    "previous": "Trước",
+    "next": "Tiếp",
+    "columns": {
+      "contract": "Hợp đồng",
+      "counterparty": "Đối tác",
+      "status": "Trạng thái",
+      "value": "Giá trị",
+      "startDate": "Ngày bắt đầu",
+      "endDate": "Ngày kết thúc"
+    },
+    "status": {
+      "all": "Tất cả trạng thái",
+      "draft": "Bản nháp",
+      "pending": "Chờ phê duyệt",
+      "active": "Đang hiệu lực",
+      "expired": "Đã hết hạn",
+      "terminated": "Đã chấm dứt",
+      "archived": "Đã lưu trữ"
+    }
+  },
+  "Approvals": {
+    "title": "Phê duyệt",
+    "description": "Xem xét và quản lý các yêu cầu phê duyệt hợp đồng.",
+    "contract": "Hợp đồng",
+    "loadingContracts": "Đang tải hợp đồng...",
+    "noContractsAvailable": "Không có hợp đồng",
+    "noContractsTitle": "Chưa có hợp đồng",
+    "noContractsDescription": "Hiện chưa có hợp đồng nào cần phê duyệt.",
+    "contractStatus": "Trạng thái",
+    "noApprovalsTitle": "Chưa có yêu cầu phê duyệt",
+    "noApprovalsDescription": "Hợp đồng này chưa có yêu cầu phê duyệt. Các yêu cầu sẽ xuất hiện tại đây sau khi được tạo.",
+    "approver": "Người phê duyệt",
+    "comment": "Nhận xét",
+    "commentPlaceholder": "Thêm nhận xét...",
+    "processing": "Đang xử lý...",
+    "approve": "Phê duyệt",
+    "reject": "Từ chối",
+    "updatedAt": "Cập nhật lúc {date}",
+    "createApproval": "Tạo yêu cầu phê duyệt",
+    "createApprovalDescription": "Chỉ định người phê duyệt cho hợp đồng đang chờ.",
+    "selectApprover": "Chọn người phê duyệt",
+    "noOtherUsers": "Không có người dùng nào khác để chỉ định phê duyệt.",
+    "creating": "Đang tạo...",
+    "contractStatuses": {
+      "draft": "Bản nháp",
+      "pending": "Chờ phê duyệt",
+      "active": "Đang hiệu lực",
+      "expired": "Đã hết hạn",
+      "terminated": "Đã chấm dứt",
+      "archived": "Đã lưu trữ"
+    },
+    "approvalStatuses": {
+      "PENDING": "Đang chờ",
+      "APPROVED": "Đã phê duyệt",
+      "REJECTED": "Đã từ chối",
+      "CANCELLED": "Đã hủy"
+    },
+    "errors": {
+      "loadContracts": "Không thể tải hợp đồng.",
+      "loadUsers": "Không thể tải danh sách người dùng.",
+      "loadApprovals": "Không thể tải yêu cầu phê duyệt.",
+      "approve": "Không thể phê duyệt yêu cầu.",
+      "reject": "Không thể từ chối yêu cầu.",
+      "create": "Không thể tạo yêu cầu phê duyệt."
+    }
+  },
+  "Users": {
+    "title": "Người dùng",
+    "description": "Quản lý thành viên và quyền truy cập của tổ chức.",
+    "addUser": "Thêm người dùng",
+    "createDescription": "Tạo thành viên mới trong tổ chức của bạn.",
+    "fields": {
+      "name": "Họ và tên",
+      "email": "Email",
+      "password": "Mật khẩu",
+      "role": "Vai trò"
+    },
+    "placeholders": {
+      "name": "Nhập họ và tên",
+      "password": "Tối thiểu 8 ký tự"
+    },
+    "cancel": "Hủy",
+    "creating": "Đang tạo...",
+    "createUser": "Tạo người dùng",
+    "totalMembers": "Tổng thành viên",
+    "administrators": "Quản trị viên",
+    "organizationMembers": "Thành viên tổ chức",
+    "membersDescription": "Những người dùng thuộc tổ chức của bạn.",
+    "searchPlaceholder": "Tìm theo tên, email hoặc vai trò...",
+    "tryAgain": "Thử lại",
+    "emptyTitle": "Chưa có thành viên nào.",
+    "emptyDescription": "Thêm người dùng vào tổ chức để bắt đầu.",
+    "noResults": "Không tìm thấy người dùng phù hợp với \"{search}\".",
+    "unnamedUser": "Người dùng chưa có tên",
+    "showingMembers": "Đang hiển thị {filtered}/{total} thành viên.",
+    "errors": {
+      "load": "Không thể tải danh sách người dùng",
+      "create": "Không thể tạo người dùng"
+    }
+  },
+  "AuditLogs": {
+    "title": "Nhật ký hoạt động",
+    "description": "Theo dõi các thay đổi và hoạt động quan trọng trong tổ chức.",
+    "filters": {
+      "action": "Hành động",
+      "allActions": "Tất cả hành động",
+      "entity": "Đối tượng",
+      "allEntities": "Tất cả đối tượng",
+      "sort": "Sắp xếp",
+      "newestFirst": "Mới nhất trước",
+      "oldestFirst": "Cũ nhất trước",
+      "reset": "ĐẶT LẠI"
+    },
+    "actions": {
+      "contractCreated": "Tạo hợp đồng",
+      "contractUpdated": "Cập nhật hợp đồng",
+      "contractStatusChanged": "Thay đổi trạng thái hợp đồng",
+      "contractArchived": "Lưu trữ hợp đồng",
+      "approvalCreated": "Tạo phê duyệt",
+      "approvalStatusChanged": "Thay đổi trạng thái phê duyệt"
+    },
+    "entities": {
+      "contract": "Hợp đồng",
+      "approval": "Phê duyệt"
+    },
+    "columns": {
+      "action": "Hành động",
+      "entity": "Đối tượng",
+      "entityId": "ID đối tượng",
+      "actor": "Người thực hiện",
+      "date": "Thời gian",
+      "details": "Chi tiết"
+    },
+    "errors": {
+      "title": "Không thể tải nhật ký hoạt động.",
+      "load": "Tải nhật ký hoạt động thất bại."
+    },
+    "tryAgain": "Thử lại",
+    "view": "Xem",
+    "emptyTitle": "Không tìm thấy nhật ký hoạt động",
+    "emptyDescription": "Thử thay đổi bộ lọc hoặc quay lại sau.",
+    "pagination": {
+      "page": "Trang",
+      "of": "trên",
+      "previous": "Trước",
+      "next": "Tiếp"
+    },
+    "detailsTitle": "Chi tiết nhật ký hoạt động",
+    "details": {
+      "actorId": "ID người thực hiện",
+      "comment": "Bình luận",
+      "fromStatus": "Trạng thái trước",
+      "toStatus": "Trạng thái sau",
+      "metadata": "Dữ liệu chi tiết"
+    }
+  },
+  "Settings": {
+    "title": "Cài đặt",
+    "description": "Cấu hình tổ chức và tùy chọn ứng dụng.",
+    "organization": {
+      "title": "Tổ chức",
+      "description": "Quản lý thông tin tổ chức của bạn.",
+      "loading": "Đang tải cài đặt tổ chức...",
+      "name": "Tên tổ chức",
+      "namePlaceholder": "Nhập tên tổ chức",
+      "slug": "Đường dẫn định danh tổ chức",
+      "slugDescription": "Không thể thay đổi đường dẫn định danh tổ chức",
+      "saving": "Đang lưu...",
+      "save": "Lưu thay đổi",
+      "success": "Đã lưu cài đặt tổ chức thành công.",
+      "errors": {
+        "load": "Không thể tải cài đặt tổ chức.",
+        "nameRequired": "Tên tổ chức là bắt buộc.",
+        "update": "Không thể cập nhật cài đặt tổ chức."
+      }
+    },
+    "profile": {
+      "title": "Hồ sơ",
+      "description": "Quản lý thông tin tài khoản cá nhân.",
+      "loading": "Đang tải hồ sơ...",
+      "name": "Họ và tên",
+      "namePlaceholder": "Nhập tên của bạn",
+      "slug": "Đường dẫn định danh",
+      "slugDescription": "Không thể thay đổi đường dẫn định danh hồ sơ",
+      "saving": "Đang lưu...",
+      "save": "Lưu hồ sơ",
+      "success": "Cập nhật hồ sơ thành công.",
+      "errors": {
+        "nameRequired": "Họ và tên là bắt buộc.",
+        "update": "Không thể cập nhật hồ sơ."
+      }
+    },
+    "appearance": {
+      "title": "Giao diện",
+      "description": "Tùy chỉnh giao diện ContractFlow trên thiết bị của bạn.",
+      "theme": "Chủ đề",
+      "light": "Sáng",
+      "dark": "Tối",
+      "system": "Theo hệ thống",
+      "themeDescription": "Chọn giao diện bạn muốn sử dụng cho ContractFlow."
+    }
+  },
+  "ContractDetails": {
+    "loading": "Đang tải hợp đồng...",
+    "notFound": "Không tìm thấy hợp đồng",
+    "notFoundDescription": "Không thể tìm thấy hợp đồng bạn yêu cầu.",
+    "backToContracts": "Quay lại danh sách hợp đồng",
+    "editContract": "Chỉnh sửa hợp đồng",
+    "archive": "Lưu trữ",
+    "archiveTitle": "Lưu trữ hợp đồng này?",
+    "archiveDescription": "Hợp đồng này sẽ được chuyển sang trạng thái Đã lưu trữ và không còn xuất hiện trong quy trình hợp đồng đang hoạt động.",
+    "cancel": "Hủy",
+    "archiving": "Đang lưu trữ...",
+    "archiveContract": "Lưu trữ hợp đồng",
+    "generalInformation": "Thông tin chung",
+    "contractPeriod": "Thời hạn hợp đồng",
+    "auditInformation": "Thông tin kiểm toán",
+    "contractActions": "Thao tác hợp đồng",
+    "updating": "Đang cập nhật...",
+    "activating": "Đang kích hoạt...",
+    "submitForApproval": "Gửi phê duyệt",
+    "activateContract": "Kích hoạt hợp đồng",
+    "markAsExpired": "Đánh dấu hết hạn",
+    "terminateContract": "Chấm dứt hợp đồng",
+    "errors": {
+      "load": "Không thể tải hợp đồng.",
+      "updateStatus": "Không thể cập nhật trạng thái hợp đồng.",
+      "archive": "Không thể lưu trữ hợp đồng."
+    }
+  },
+  "ContractFields": {
+    "contractNumber": "Mã hợp đồng",
+    "contractTitle": "Tên hợp đồng",
+    "counterparty": "Đối tác",
+    "contractType": "Loại hợp đồng",
+    "contractValue": "Giá trị hợp đồng",
+    "currency": "Đơn vị tiền tệ",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc",
+    "status": "Trạng thái",
+    "createdAt": "Ngày tạo",
+    "updatedAt": "Ngày cập nhật",
+    "contract": "Hợp đồng",
+    "allStatuses": "Tất cả trạng thái",
+    "draft": "Bản nháp",
+    "pending": "Chờ xử lý",
+    "active": "Đang hiệu lực",
+    "expired": "Đã hết hạn",
+    "terminated": "Đã chấm dứt",
+    "archived": "Đã lưu trữ"
+  },
+  "ContractForm": {
+    "cancel": "Hủy",
+    "saving": "Đang lưu...",
+    "creating": "Đang tạo...",
+    "saveChanges": "Lưu thay đổi",
+    "createContract": "Tạo hợp đồng",
+    "errors": {
+      "missingContractId": "Không tìm thấy mã hợp đồng.",
+      "update": "Không thể cập nhật hợp đồng.",
+      "create": "Không thể tạo hợp đồng."
+    },
+    "placeholders": {
+      "contractNumberPlaceholder": "Nhập số hợp đồng",
+      "contractTitlePlaceholder": "Nhập tên hợp đồng",
+      "counterpartyPlaceholder": "Nhập tên đối tác",
+      "contractTypePlaceholder": "Chọn loại hợp đồng",
+      "contractValuePlaceholder": "Nhập giá trị hợp đồng",
+      "currencyPlaceholder": "Chọn loại tiền tệ"
+    },
+    "validation": {
+      "required": "Trường này là bắt buộc.",
+      "contractNumberRequired": "Số hợp đồng là bắt buộc.",
+      "contractTitleRequired": "Tên hợp đồng là bắt buộc.",
+      "counterpartyRequired": "Tên đối tác là bắt buộc.",
+      "contractTypeRequired": "Loại hợp đồng là bắt buộc.",
+      "contractValueRequired": "Giá trị hợp đồng là bắt buộc.",
+      "currencyRequired": "Loại tiền tệ là bắt buộc.",
+      "startDateRequired": "Ngày bắt đầu là bắt buộc.",
+      "endDateRequired": "Ngày kết thúc là bắt buộc.",
+      "contractValueMinError": "Giá trị hợp đồng phải lớn hơn 0.",
+      "endDateValidationError": "Ngày kết thúc phải sau ngày bắt đầu."
+    }
+  },
+  "EditContract": {
+    "loadError": "Không thể tải hợp đồng này. Vui lòng thử lại.",
+    "loadErrorTitle": "Không thể tải hợp đồng",
+    "backToContracts": "Quay lại danh sách hợp đồng",
+    "notFoundTitle": "Không tìm thấy hợp đồng",
+    "notFoundDescription": "Không tìm thấy hợp đồng theo yêu cầu.",
+    "loading": "Đang tải trang chỉnh sửa hợp đồng...",
+    "title": "Chỉnh sửa hợp đồng",
+    "description": "Cập nhật thông tin của hợp đồng này"
+  },
+  "NewContract": {
+    "title": "Tạo hợp đồng",
+    "description": "Tạo hợp đồng mới cho tổ chức của bạn",
+    "cancel": "Hủy"
+  }
+}

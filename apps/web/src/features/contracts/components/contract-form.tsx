@@ -1,10 +1,12 @@
 "use client";
+
 import { useState } from "react";
 import type { CreateContractInput } from "../lib/types";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { createContract, updateContract } from "@/lib/api/contracts";
 import { AlertCircle } from "lucide-react";
 import {
@@ -47,6 +49,10 @@ export function ContractForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const router = useRouter();
+  const t = useTranslations("ContractForm");
+  const tFields = useTranslations("ContractFields");
+  const tPlaceholders = useTranslations("ContractForm.placeholders");
+  const tValidation = useTranslations("ContractForm.validation");
 
   function handleChange(
     field: keyof CreateContractInput,
@@ -77,8 +83,9 @@ export function ContractForm({
           : value === null || value === undefined;
 
       if (field.required && isEmpty) {
-        nextErrors[field.name] =
-          field.validation?.required ?? `${field.label} is required`;
+        nextErrors[field.name] = field.validation?.required
+          ? tValidation(field.validation.required)
+          : tValidation("required");
       }
     }
 
@@ -87,7 +94,7 @@ export function ContractForm({
 
       if (rule.rule === "min") {
         if (typeof value !== "number" || value <= (rule.value ?? 0)) {
-          nextErrors[rule.name] = rule.message;
+          nextErrors[rule.name] = tValidation(rule.message);
         }
       }
 
@@ -101,7 +108,7 @@ export function ContractForm({
           compareValue &&
           value < compareValue
         ) {
-          nextErrors[rule.name] = rule.message;
+          nextErrors[rule.name] = tValidation(rule.message);
         }
       }
     }
@@ -116,7 +123,7 @@ export function ContractForm({
     if (isSubmitting || !validateForm()) return;
 
     if (mode === "edit" && !contractId) {
-      setSubmitError("Missing contract ID.");
+      setSubmitError(t("errors.missingContractId"));
       return;
     }
 
@@ -157,10 +164,13 @@ export function ContractForm({
         `Failed to ${mode === "edit" ? "update" : "create"} contract:`,
         error,
       );
+
       setSubmitError(
         error instanceof Error
           ? error.message
-          : `Failed to ${mode === "edit" ? "update" : "create"} contract.`,
+          : mode === "edit"
+            ? t("errors.update")
+            : t("errors.create"),
       );
     } finally {
       setIsSubmitting(false);
@@ -169,6 +179,7 @@ export function ContractForm({
 
   function renderError(field: keyof CreateContractInput) {
     if (!errors[field]) return null;
+
     return (
       <p className="text-sm text-destructive" role="alert">
         {errors[field]}
@@ -178,15 +189,18 @@ export function ContractForm({
 
   function renderField(field: ContractFieldMetadata) {
     const value = formData[field.name];
+
     return (
       <div key={field.name} className="space-y-2">
-        <Label htmlFor={field.name}>{field.label}</Label>
+        <Label htmlFor={field.name}>{tFields(field.label)}</Label>
         <Input
           id={field.name}
           type={field.type}
           required={field.required}
           value={value}
-          placeholder={field.placeholder}
+          placeholder={
+            field.placeholder ? tPlaceholders(field.placeholder) : undefined
+          }
           readOnly={mode === "edit" && field.readOnlyOnEdit}
           min={field.min}
           step={field.step}
@@ -225,16 +239,17 @@ export function ContractForm({
           disabled={isSubmitting}
           onClick={() => router.back()}
         >
-          Cancel
+          {t("cancel")}
         </Button>
+
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting
             ? mode === "edit"
-              ? "Saving..."
-              : "Creating..."
+              ? t("saving")
+              : t("creating")
             : mode === "edit"
-              ? "Save Changes"
-              : "Create Contract"}
+              ? t("saveChanges")
+              : t("createContract")}
         </Button>
       </div>
     </form>

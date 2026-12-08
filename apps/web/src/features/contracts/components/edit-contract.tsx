@@ -6,8 +6,9 @@ import { ContractForm } from "./contract-form";
 import type { CreateContractInput } from "../lib/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { AlertCircle, ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "next-intl";
 
 interface EditContractProps {
   contractId: string;
@@ -18,6 +19,8 @@ export function EditContract({ contractId }: EditContractProps) {
     useState<CreateContractInput | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const t = useTranslations("EditContract");
 
   useEffect(() => {
     let cancelled = false;
@@ -45,7 +48,7 @@ export function EditContract({ contractId }: EditContractProps) {
         console.error("Failed to load contract:", error);
 
         if (!cancelled) {
-          setError("Unable to load this contract. Please try again.");
+          setError(t("loadError"));
         }
       } finally {
         if (!cancelled) {
@@ -55,7 +58,11 @@ export function EditContract({ contractId }: EditContractProps) {
     }
 
     loadContract();
-  }, [contractId]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [contractId, t]);
 
   if (loading) {
     return (
@@ -86,14 +93,14 @@ export function EditContract({ contractId }: EditContractProps) {
           </div>
 
           <div>
-            <h2 className="font-semibold">Unable to load contract</h2>
+            <h2 className="font-semibold">{t("loadErrorTitle")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{error}</p>
           </div>
 
-          <Link href={`/contracts/${contractId}`}>
+          <Link href="/contracts">
             <Button variant="outline">
               <ArrowLeft className="mr-2 size-4" />
-              Back to contract
+              {t("backToContracts")}
             </Button>
           </Link>
         </div>
@@ -104,15 +111,15 @@ export function EditContract({ contractId }: EditContractProps) {
   if (!initialValues) {
     return (
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold">Contract not found</h2>
+        <h2 className="text-lg font-semibold">{t("notFoundTitle")}</h2>
         <p className="text-sm text-muted-foreground">
-          The request contract could not be found.
+          {t("notFoundDescription")}
         </p>
 
         <Link href="/contracts">
           <Button variant="outline">
             <ArrowLeft className="mr-2 size-4" />
-            Back to contracts
+            {t("backToContracts")}
           </Button>
         </Link>
       </div>

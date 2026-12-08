@@ -1,10 +1,16 @@
-"use client"
+
+"use client";
+
 import { FormEvent, useState } from "react";
 import { login } from "@/lib/api/auth";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
 export default function LoginPage() {
+  const locale = useLocale();
+  const t = useTranslations("Login");
   const router = useRouter();
+
   const [email, setEmail] = useState("admin@acme.com");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -20,9 +26,9 @@ export default function LoginPage() {
       const response = await login({ email, password });
 
       localStorage.setItem("accessToken", response.accessToken);
-      router.push("/audit-logs");
+      router.push(`/${locale}/audit-logs`);
     } catch {
-      setError("Invalid email or password");
+      setError(t("error"));
     } finally {
       setLoading(false);
     }
@@ -32,16 +38,14 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold">Sign in</h1>
-          <p className="text-muted-foreground">
-            Sign in to access ContractFlow
-          </p>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <p className="text-muted-foreground">{t("description")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium">
-              Email
+              {t("email")}
             </label>
             <input
               id="email"
@@ -55,7 +59,7 @@ export default function LoginPage() {
 
           <div className="space-y-2">
             <label htmlFor="password" className="text-sm font-medium">
-              Password
+              {t("password")}
             </label>
             <input
               id="password"
@@ -67,14 +71,16 @@ export default function LoginPage() {
             />
           </div>
 
-          {error && (<p className="text-sm text-destructive">{error}</p>)}
+          {error && (
+            <p className="text-sm text-destructive">{error}</p>
+          )}
 
           <button
             type="submit"
             disabled={loading}
             className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? t("loading") : t("submit")}
           </button>
         </form>
       </div>

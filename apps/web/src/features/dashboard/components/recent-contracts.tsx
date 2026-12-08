@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -17,51 +16,54 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import Link from "next/link";
 import { Contract } from "@/features/contracts/lib/types";
-import { getContracts } from "@/lib/api/contracts";
 import { formatDate } from "@/features/contracts/lib/contract-formatters";
 import { AlertCircle, ArrowRight, FileText } from "lucide-react";
-
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 type RecentContractProps = {
   contracts: Contract[];
   loading: boolean;
   error: boolean;
 };
+
 function StatusBadge({ status }: { status: Contract["status"] }) {
+  const t = useTranslations("RecentContracts");
+
   const variants: Record<
     Contract["status"],
     { label: string; className: string }
   > = {
     active: {
-      label: "Active",
+      label: t("status.active"),
       className:
         "border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-900/20 dark:text-green-400",
     },
     pending: {
-      label: "Pending",
+      label: t("status.pending"),
       className:
         "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-900/20 dark:text-amber-400",
     },
     draft: {
-      label: "Draft",
+      label: t("status.draft"),
       className: "",
     },
     expired: {
-      label: "Expired",
+      label: t("status.expired"),
       className:
         "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900 dark:bg-orange-900/20 dark:text-orange-400",
     },
     terminated: {
-      label: "Terminated",
+      label: t("status.terminated"),
       className: "",
     },
     archived: {
-      label: "Archived",
+      label: t("status.archived"),
       className: "",
     },
   };
+
   const variant = variants[status];
 
   return (
@@ -79,6 +81,7 @@ function StatusBadge({ status }: { status: Contract["status"] }) {
     </Badge>
   );
 }
+
 function ContractSkeleton() {
   return (
     <>
@@ -100,21 +103,22 @@ export function RecentContract({
   loading,
   error,
 }: RecentContractProps) {
+  const t = useTranslations("RecentContracts");
+  const locale = useLocale();
+
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <div className="space-y-1">
-          <CardTitle>Recent Contracts</CardTitle>
-          <CardDescription>
-            An overview of recently updated contracts.
-          </CardDescription>
+          <CardTitle>{t("title")}</CardTitle>
+          <CardDescription>{t("description")}</CardDescription>
         </div>
 
         <Link
-          href="/contracts"
+          href={`/${locale}/contracts`}
           className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-primary hover:underline"
         >
-          View all
+          {t("viewAll")}
           <ArrowRight className="size-4" />
         </Link>
       </CardHeader>
@@ -124,10 +128,12 @@ export function RecentContract({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="min-w-48">Contracts</TableHead>
-                <TableHead className="min-w-36">Counterparty</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="whitespace-nowrap">End Date</TableHead>
+                <TableHead className="min-w-48">{t("contracts")}</TableHead>
+                <TableHead className="min-w-36">{t("counterparty")}</TableHead>
+                <TableHead>{t("tableStatus")}</TableHead>
+                <TableHead className="whitespace-nowrap">
+                  {t("endDate")}
+                </TableHead>
               </TableRow>
             </TableHeader>
 
@@ -139,21 +145,21 @@ export function RecentContract({
                   <TableCell colSpan={4} className="py-10 text-center">
                     <div className="flex flex-col items-center gap-2 text-sm text-destructive">
                       <AlertCircle className="size-5" />
-                      Failed to load recent contracts.
+                      {t("loadError")}
                     </div>
                   </TableCell>
                 </TableRow>
               ) : contracts.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="py-12">
-                    <div className="flex flex-col gap-3 items-center text-center">
+                    <div className="flex flex-col items-center gap-3 text-center">
                       <div className="flex size-12 items-center justify-center rounded-full bg-muted">
                         <FileText className="size-6 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="font-medium">No contracts yet.</p>
+                        <p className="font-medium">{t("emptyTitle")}</p>
                         <p className="mt-1 text-sm text-muted-foreground">
-                          Create your first contract to get started.
+                          {t("emptyDescription")}
                         </p>
                       </div>
                     </div>
@@ -167,7 +173,7 @@ export function RecentContract({
                   >
                     <TableCell>
                       <Link
-                        href={`/contracts/${contract.id}`}
+                        href={`/${locale}/contracts/${contract.id}`}
                         className="block min-w-0"
                       >
                         <p className="truncate font-medium hover:text-primary hover:underline">
@@ -188,7 +194,7 @@ export function RecentContract({
                     </TableCell>
 
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
-                      {formatDate(contract.endDate)}
+                      {formatDate(contract.endDate, locale)}
                     </TableCell>
                   </TableRow>
                 ))

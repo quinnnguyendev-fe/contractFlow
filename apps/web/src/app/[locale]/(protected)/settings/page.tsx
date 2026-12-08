@@ -1,4 +1,5 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,8 +20,11 @@ import {
 } from "@/lib/api/settings";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 export default function SettingsPage() {
+  const t = useTranslations("Settings");
+
   const [organization, setOrganization] = useState<OrganizationSettings | null>(
     null,
   );
@@ -48,19 +52,19 @@ export default function SettingsPage() {
         const profileData = await getProfile();
         setProfile(profileData);
         setProfileName(profileData.name);
-      } catch (err) {
-        setError("Failed to load organization settings.");
+      } catch {
+        setError(t("organization.errors.load"));
       } finally {
         setLoading(false);
       }
     }
 
     loadSettings();
-  }, []);
+  }, [t]);
 
   async function handleOrganizationSave() {
     if (!organizationName.trim()) {
-      setError("Organization name is required.");
+      setError(t("organization.errors.nameRequired"));
       return;
     }
 
@@ -75,9 +79,9 @@ export default function SettingsPage() {
         current ? { ...current, ...updated } : current,
       );
       setOrganizationName(updated.name);
-      setSuccess("Organization settings saved successfully.");
+      setSuccess(t("organization.success"));
     } catch {
-      setError("Failed to update organization settings.");
+      setError(t("organization.errors.update"));
     } finally {
       setSaving(false);
     }
@@ -85,7 +89,7 @@ export default function SettingsPage() {
 
   async function handleProfileSave() {
     if (!profileName.trim()) {
-      setProfileError("Name is required.");
+      setProfileError(t("profile.errors.nameRequired"));
       return;
     }
 
@@ -97,9 +101,9 @@ export default function SettingsPage() {
       const updated = await updateProfile(profileName.trim());
       setProfile((current) => (current ? { ...current, ...updated } : updated));
       setProfileName(updated.name);
-      setProfileSuccess("Profile updated successfully.");
+      setProfileSuccess(t("profile.success"));
     } catch {
-      setProfileError("Failed to update profile.");
+      setProfileError(t("profile.errors.update"));
     } finally {
       setProfileSaving(false);
     }
@@ -108,34 +112,32 @@ export default function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground">
-          Configure your organization and application preferences.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("description")}</p>
       </div>
 
       <Card className="shadow-sm">
         <CardHeader>
-          <CardTitle>Organization</CardTitle>
-          <CardDescription>
-            Manage your organization's information.
-          </CardDescription>
+          <CardTitle>{t("organization.title")}</CardTitle>
+          <CardDescription>{t("organization.description")}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
           {loading ? (
             <p className="text-sm text-muted-foreground">
-              Loading organization settings...
+              {t("organization.loading")}
             </p>
           ) : (
             <>
               <div className="space-y-2">
-                <Label htmlFor="organization-name">Organization name</Label>
+                <Label htmlFor="organization-name">
+                  {t("organization.name")}
+                </Label>
                 <Input
                   id="organization-name"
                   value={organizationName}
                   onChange={(e) => setOrganizationName(e.target.value)}
-                  placeholder="Enter organization name"
+                  placeholder={t("organization.namePlaceholder")}
                   disabled={
                     saving ||
                     (organization?.role !== "OWNER" &&
@@ -143,19 +145,22 @@ export default function SettingsPage() {
                   }
                 />
               </div>
+
               <div className="space-y-2">
-                <Label htmlFor="organization-slug">Organization slug</Label>
+                <Label htmlFor="organization-slug">
+                  {t("organization.slug")}
+                </Label>
                 <Input
                   id="organization-slug"
                   value={organization?.slug || ""}
                   disabled
                 />
                 <p className="text-xs text-muted-foreground">
-                  Organization slug cannot be changed
+                  {t("organization.slugDescription")}
                 </p>
               </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
 
+              {error && <p className="text-sm text-destructive">{error}</p>}
               {success && <p className="text-sm text-green-600">{success}</p>}
 
               {(organization?.role === "OWNER" ||
@@ -164,7 +169,7 @@ export default function SettingsPage() {
                   onClick={handleOrganizationSave}
                   disabled={saving || !organizationName.trim()}
                 >
-                  {saving ? "Saving..." : "Save Changes"}
+                  {saving ? t("organization.saving") : t("organization.save")}
                 </Button>
               )}
             </>
@@ -174,31 +179,33 @@ export default function SettingsPage() {
 
       <Card className="shadow-sm">
         <CardHeader>
-          <CardTitle>Profile</CardTitle>
-          <CardDescription>
-            Manage your personal account information.
-          </CardDescription>
+          <CardTitle>{t("profile.title")}</CardTitle>
+          <CardDescription>{t("profile.description")}</CardDescription>
         </CardHeader>
+
         <CardContent className="space-y-4">
           {loading ? (
-            <p className="text-sm text-muted-foreground">Loading profile...</p>
+            <p className="text-sm text-muted-foreground">
+              {t("profile.loading")}
+            </p>
           ) : (
             <>
               <div className="space-y-2">
-                <Label htmlFor="profile-name">Name</Label>
+                <Label htmlFor="profile-name">{t("profile.name")}</Label>
                 <Input
                   id="profile-name"
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
-                  placeholder="Enter your name"
+                  placeholder={t("profile.namePlaceholder")}
                   disabled={profileSaving}
                 />
               </div>
+
               <div className="space-y-2">
-                <Label htmlFor="profile-slug">Slug</Label>
+                <Label htmlFor="profile-slug">{t("profile.slug")}</Label>
                 <Input id="profile-slug" value={profile?.slug ?? ""} disabled />
                 <p className="text-xs text-muted-foreground">
-                  Profile slug cannot be changed
+                  {t("profile.slugDescription")}
                 </p>
               </div>
 
@@ -214,7 +221,7 @@ export default function SettingsPage() {
                 onClick={handleProfileSave}
                 disabled={profileSaving || !profileName.trim()}
               >
-                {profileSaving ? "Saving..." : "Save Profile"}
+                {profileSaving ? t("profile.saving") : t("profile.save")}
               </Button>
             </>
           )}
@@ -223,28 +230,26 @@ export default function SettingsPage() {
 
       <Card className="shadow-sm">
         <CardHeader>
-          <CardTitle>Appearance</CardTitle>
-          <CardDescription>
-            Customize how ContractFlow looks on your device.
-          </CardDescription>
+          <CardTitle>{t("appearance.title")}</CardTitle>
+          <CardDescription>{t("appearance.description")}</CardDescription>
         </CardHeader>
 
         <CardContent>
           <div className="space-y-2">
-            <Label htmlFor="theme">Theme</Label>
+            <Label htmlFor="theme">{t("appearance.theme")}</Label>
             <select
               id="theme"
               value={theme ?? "system"}
               onChange={(e) => setTheme(e.target.value)}
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
             >
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-              <option value="system">System</option>
+              <option value="light">{t("appearance.light")}</option>
+              <option value="dark">{t("appearance.dark")}</option>
+              <option value="system">{t("appearance.system")}</option>
             </select>
 
             <p className="text-xs text-muted-foreground">
-              Choose your preferred appearance for ContractFlow.
+              {t("appearance.themeDescription")}
             </p>
           </div>
         </CardContent>

@@ -1,10 +1,11 @@
 "use client";
+
 import { useMemo, useState } from "react";
 import type { Contract, ContractStatus } from "../lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,6 +20,8 @@ import {
   contractTableMetadata,
   contractValueMetadata,
 } from "../lib/contract-metadata";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate } from "../lib/contract-formatters";
 
 interface ContractsTableProps {
   contracts: Contract[];
@@ -26,33 +29,29 @@ interface ContractsTableProps {
 
 const PAGE_SIZE = 5;
 
-function formatCurrency(value: number, currency: string) {
+function formatCurrency(
+  value: number,
+  currency: string,
+  locale: string = "en",
+) {
+  const intlLocale = locale === "vi" ? "vi-VN" : "en-US";
+
   try {
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat(intlLocale, {
       style: "currency",
       currency,
       maximumFractionDigits: 0,
     }).format(value);
   } catch {
-    return `${value.toLocaleString("en-US")} ${currency}`;
+    return `${value.toLocaleString(intlLocale)} ${currency}`;
   }
-}
-
-function formatDate(date: string) {
-  const parseDate = new Date(date);
-
-  if (Number.isNaN(parseDate.getTime())) return "-";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parseDate);
 }
 
 function renderContractCell(
   contract: Contract,
   column: ContractColumnMetadata,
+  locale: string,
+  t: ReturnType<typeof useTranslations<"Contracts">>,
 ) {
   switch (column.key) {
     case "contract":
@@ -69,35 +68,44 @@ function renderContractCell(
           </p>
         </div>
       );
+
     case "counterparty":
       return contract.counterparty;
+
     case "status":
       const statusStyle = contractStatusMetadata[contract.status];
       return (
         <Badge variant="outline" className={statusStyle.className}>
-          {statusStyle.label}
+          {t(`status.${contract.status}`)}
         </Badge>
       );
+
     case "value":
       return formatCurrency(
         contract.value,
         contract[contractValueMetadata.currencyField],
+        locale,
       );
+
     case "startDate":
-      return formatDate(contract.startDate);
+      return formatDate(contract.startDate, locale);
+
     case "endDate":
-      return formatDate(contract.endDate);
+      return formatDate(contract.endDate, locale);
+
     default:
       return null;
   }
 }
 
 export function ContractsTable({ contracts }: ContractsTableProps) {
+  const locale = useLocale();
+  const t = useTranslations("Contracts");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ContractStatus | "all">(
     "all",
   );
-
   const [currentPage, setCurrentPage] = useState(1);
 
   const filteredContracts = useMemo(() => {
@@ -139,27 +147,28 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
       <CardHeader className="gap-4 border-b bg-muted/20 px-5 py-5 sm:px-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-lg">All Contracts</CardTitle>
+            <CardTitle className="text-lg">{t("tableTitle")}</CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">
-              Search, filter and manage your organization&apos;s contracts.
+              {t("tableDescription")}
             </p>
           </div>
 
           <Badge variant="secondary" className="w-fit">
-            {contracts.length} total
+            {t("totalCount", { count: contracts.length })}
           </Badge>
         </div>
+
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1 sm:max-w-md">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search contracts..."
+              placeholder={t("searchPlaceholder")}
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value);
                 setCurrentPage(1);
               }}
-              aria-label="Search contracts"
+              aria-label={t("searchLabel")}
               className="pl-9"
             />
           </div>
@@ -172,12 +181,14 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
                 setStatusFilter(event.target.value as ContractStatus | "all");
                 setCurrentPage(1);
               }}
-              aria-label="Filter contracts by status"
+              aria-label={t("statusFilterLabel")}
               className="h-9 w-full appearance-none rounded-md border border-input bg-background py-1 pl-9 pr-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {contractStatusOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {option.value === "all"
+                    ? t("status.all")
+                    : t(`status.${option.value}`)}
                 </option>
               ))}
             </select>
@@ -188,15 +199,11 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
       <CardContent className="space-y-4 p-0">
         <div className="flex items-center justify-between px-5 pt-4 sm:px-6">
           <p className="text-sm text-muted-foreground">
-            Showing{" "}
-            <span className="font-medium text-foreground">
-              {startResult}–{endResult}
-            </span>{" "}
-            of{" "}
-            <span className="font-medium text-foreground">
-              {filteredContracts.length}
-            </span>{" "}
-            contracts
+            {t("showingResults", {
+              start: startResult,
+              end: endResult,
+              total: filteredContracts.length,
+            })}
           </p>
 
           {(search || statusFilter !== "all") && (
@@ -209,7 +216,7 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
               }}
               className="text-sm font-medium text-primary hover:underline"
             >
-              Clear filters
+              {t("clearFilters")}
             </button>
           )}
         </div>
@@ -225,7 +232,7 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
                       key={column.key}
                       className={`h-12 px-4 font-medium text-muted-foreground ${column.align === "right" ? "text-right" : ""}`}
                     >
-                      {column.label}
+                      {t(`columns.${column.key}`)}
                     </th>
                   ))}
               </tr>
@@ -242,9 +249,9 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
                       .map((column) => (
                         <td
                           key={column.key}
-                          className={`p-4 ${column.align === "right" ? "text-right" : ""} ${column.className ?? ""} `}
+                          className={`p-4 ${column.align === "right" ? "text-right" : ""} ${column.className ?? ""}`}
                         >
-                          {renderContractCell(contract, column)}
+                          {renderContractCell(contract, column, locale, t)}
                         </td>
                       ))}
                   </tr>
@@ -263,9 +270,9 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
                       <div className="flex size-12 items-center justify-center rounded-full bg-muted">
                         <FileText className="size-6 text-muted-foreground" />
                       </div>
-                      <p className="mt-4 font-medium">No contracts found.</p>
+                      <p className="mt-4 font-medium">{t("noResultsTitle")}</p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Try changing your search or status filter.
+                        {t("noResultsDescription")}
                       </p>
                     </div>
                   </td>
@@ -277,7 +284,10 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
 
         <div className="flex flex-col gap-3 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="text-sm text-muted-foreground">
-            Page {safeCurrentPage} of {Math.max(totalPages, 1)}
+            {t("pageInfo", {
+              current: safeCurrentPage,
+              total: Math.max(totalPages, 1),
+            })}
           </p>
 
           <div className="flex items-center gap-2">
@@ -288,7 +298,7 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
               className="inline-flex h-9 items-center gap-1 rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
             >
               <ChevronLeft className="size-4" />
-              Previous
+              {t("previous")}
             </button>
 
             <button
@@ -299,7 +309,7 @@ export function ContractsTable({ contracts }: ContractsTableProps) {
               disabled={safeCurrentPage >= totalPages}
               className="inline-flex h-9 items-center gap-1 rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
             >
-              Next
+              {t("next")}
               <ChevronRight className="size-4" />
             </button>
           </div>

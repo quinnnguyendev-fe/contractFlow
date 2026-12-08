@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { getAuditLogs, type AuditLog } from "@/lib/api/audit-logs";
 import {
   Dialog,
@@ -43,14 +44,10 @@ function getActionBadgeClass(action: string) {
   }
 }
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
 export default function AuditLogsPage() {
+  const t = useTranslations("AuditLogs");
+  const locale = useLocale();
+
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +60,38 @@ export default function AuditLogsPage() {
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+
+  const intlLocale = locale === "vi" ? "vi-VN" : "en-US";
+
+  function formatDate(value: string | Date) {
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "-";
+
+    return new Intl.DateTimeFormat(intlLocale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(date);
+  }
+
+  function actionLabel(value: string) {
+    switch (value) {
+      case "CONTRACT_CREATED":
+        return t("actions.contractCreated");
+      case "CONTRACT_UPDATED":
+        return t("actions.contractUpdated");
+      case "CONTRACT_STATUS_CHANGED":
+        return t("actions.contractStatusChanged");
+      case "CONTRACT_ARCHIVED":
+        return t("actions.contractArchived");
+      case "APPROVAL_CREATED":
+        return t("actions.approvalCreated");
+      case "APPROVAL_STATUS_CHANGED":
+        return t("actions.approvalStatusChanged");
+      default:
+        return getActionLabel(value);
+    }
+  }
 
   async function loadAuditLogs() {
     try {
@@ -80,7 +109,7 @@ export default function AuditLogsPage() {
       setLogs(response.data);
       setTotalPages(response.meta.totalPages);
     } catch {
-      setError("Failed to load audit logs.");
+      setError(t("errors.load"));
     } finally {
       setLoading(false);
     }
@@ -102,30 +131,31 @@ export default function AuditLogsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Audit Logs</h1>
-        <p className="mt-1 text-muted-foreground">
-          Track important changes and actions across your organization.
-        </p>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <p className="mt-1 text-muted-foreground">{t("description")}</p>
       </div>
 
       <div className="rounded-lg border bg-card p-4">
         <div className="flex flex-col gap-4 md:flex-row md:items-end">
           <div className="flex-1 space-y-2">
             <label htmlFor="audit-action" className="text-sm font-medium">
-              Action
+              {t("filters.action")}
             </label>
 
             <select
               id="audit-action"
               value={action}
-              onChange={(e) => (setAction(e.target.value), setPage(1))}
+              onChange={(e) => {
+                setAction(e.target.value);
+                setPage(1);
+              }}
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
             >
-              <option value="">All options</option>
+              <option value="">{t("filters.allActions")}</option>
 
               {ACTIONS.map((item) => (
                 <option key={item} value={item}>
-                  {getActionLabel(item)}
+                  {actionLabel(item)}
                 </option>
               ))}
             </select>
@@ -133,18 +163,23 @@ export default function AuditLogsPage() {
 
           <div className="flex-1 space-y-2">
             <label htmlFor="audit-entity" className="text-sm font-medium">
-              Entity
+              {t("filters.entity")}
             </label>
             <select
               id="audit-entity"
               value={entityType}
-              onChange={(e) => (setEntityType(e.target.value), setPage(1))}
+              onChange={(e) => {
+                setEntityType(e.target.value);
+                setPage(1);
+              }}
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
             >
-              <option value="">All entities</option>
+              <option value="">{t("filters.allEntities")}</option>
               {ENTITY_TYPES.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {item === "CONTRACT"
+                    ? t("entities.contract")
+                    : t("entities.approval")}
                 </option>
               ))}
             </select>
@@ -152,19 +187,19 @@ export default function AuditLogsPage() {
 
           <div className="flex-1 space-y-2">
             <label htmlFor="audit-sort" className="text-sm font-medium">
-              Sort
+              {t("filters.sort")}
             </label>
             <select
               id="audit-sort"
               value={sortOrder}
-              onChange={(event) => (
-                setSortOrder(event.target.value as "asc" | "desc"),
-                setPage(1)
-              )}
+              onChange={(event) => {
+                setSortOrder(event.target.value as "asc" | "desc");
+                setPage(1);
+              }}
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
             >
-              <option value="desc">Newest first</option>
-              <option value="asc">Oldest first</option>
+              <option value="desc">{t("filters.newestFirst")}</option>
+              <option value="asc">{t("filters.oldestFirst")}</option>
             </select>
           </div>
 
@@ -178,7 +213,7 @@ export default function AuditLogsPage() {
             }}
             className="h-9 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
           >
-            RESET
+            {t("filters.reset")}
           </button>
         </div>
       </div>
@@ -207,9 +242,7 @@ export default function AuditLogsPage() {
       {error && (
         <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-6">
           <div className="space-y-1">
-            <p className="font-medium text-destructive">
-              Unable to load audit logs.
-            </p>
+            <p className="font-medium text-destructive">{t("errors.title")}</p>
             <p className="text-sm text-muted-foreground">{error}</p>
           </div>
 
@@ -218,7 +251,7 @@ export default function AuditLogsPage() {
             onClick={loadAuditLogs}
             className="mt-4 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted"
           >
-            Try Again
+            {t("tryAgain")}
           </button>
         </div>
       )}
@@ -229,12 +262,24 @@ export default function AuditLogsPage() {
             <table className="w-full min-w-[1000px] text-sm">
               <thead>
                 <tr className="border-b bg-muted/40">
-                  <th className="px-4 py-3 text-left font-medium">Action</th>
-                  <th className="px-4 py-3 text-left font-medium">Entity</th>
-                  <th className="px-4 py-3 text-left font-medium">Entity ID</th>
-                  <th className="px-4 py-3 text-left font-medium">Actor</th>
-                  <th className="px-4 py-3 text-left font-medium">Date</th>
-                  <th className="px-4 py-3 text-right font-medium">Details</th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    {t("columns.action")}
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    {t("columns.entity")}
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    {t("columns.entityId")}
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    {t("columns.actor")}
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    {t("columns.date")}
+                  </th>
+                  <th className="px-4 py-3 text-right font-medium">
+                    {t("columns.details")}
+                  </th>
                 </tr>
               </thead>
 
@@ -245,13 +290,17 @@ export default function AuditLogsPage() {
                       <span
                         className={`inline-flex rounded-md border px-2.5 py-1 text-xs font-medium ${getActionBadgeClass(log.action)}`}
                       >
-                        {getActionLabel(log.action)}
+                        {actionLabel(log.action)}
                       </span>
                     </td>
 
                     <td className="px-4 py-4 whitespace-nowrap">
                       <span className="rounded-md border px-2.5 py-1 text-xs font-medium">
-                        {log.entityType?.toUpperCase()}
+                        {log.entityType === "CONTRACT"
+                          ? t("entities.contract")
+                          : log.entityType === "APPROVAL"
+                            ? t("entities.approval")
+                            : log.entityType?.toUpperCase()}
                       </span>
                     </td>
 
@@ -276,7 +325,7 @@ export default function AuditLogsPage() {
                     </td>
 
                     <td className="px-4 py-4 whitespace-nowrap text-muted-foreground">
-                      {new Date(log.createdAt).toLocaleString()}
+                      {formatDate(log.createdAt)}
                     </td>
 
                     <td className="px-4 py-4 text-right">
@@ -285,7 +334,7 @@ export default function AuditLogsPage() {
                         onClick={() => setSelectedLog(log)}
                         className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted"
                       >
-                        View
+                        {t("view")}
                       </button>
                     </td>
                   </tr>
@@ -295,9 +344,9 @@ export default function AuditLogsPage() {
                   <tr>
                     <td colSpan={6} className="px-4 py-12 text-center">
                       <div className="space-y-1">
-                        <p className="font-medium">No audit logs found</p>
+                        <p className="font-medium">{t("emptyTitle")}</p>
                         <p className="text-sm text-muted-foreground">
-                          Try changing your filters or check back later.
+                          {t("emptyDescription")}
                         </p>
                       </div>
                     </td>
@@ -305,11 +354,13 @@ export default function AuditLogsPage() {
                 )}
               </tbody>
             </table>
+
             {totalPages > 1 && (
               <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-muted-foreground">
-                  Page{" "}
-                  <span className="font-medium text-foreground">{page}</span> of{" "}
+                  {t("pagination.page")}{" "}
+                  <span className="font-medium text-foreground">{page}</span>{" "}
+                  {t("pagination.of")}{" "}
                   <span className="font-medium text-foreground">
                     {totalPages}
                   </span>
@@ -324,7 +375,7 @@ export default function AuditLogsPage() {
                     }
                     className="rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
                   >
-                    Previous
+                    {t("pagination.previous")}
                   </button>
 
                   <button
@@ -335,7 +386,7 @@ export default function AuditLogsPage() {
                     }
                     className="rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
                   >
-                    Next
+                    {t("pagination.next")}
                   </button>
                 </div>
               </div>
@@ -347,40 +398,48 @@ export default function AuditLogsPage() {
       <Dialog
         open={selectedLog !== null}
         onOpenChange={(open) => {
-          if (!open) {
-            setSelectedLog(null);
-          }
+          if (!open) setSelectedLog(null);
         }}
       >
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>Audit Log Details</DialogTitle>
+            <DialogTitle>{t("detailsTitle")}</DialogTitle>
           </DialogHeader>
 
           {selectedLog && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-muted-foreground">Action</p>
+                  <p className="text-muted-foreground">{t("columns.action")}</p>
                   <p className="mt-1 font-medium">
-                    {getActionLabel(selectedLog.action)}
+                    {actionLabel(selectedLog.action)}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-muted-foreground">Entity</p>
-                  <p className="mt-1 font-medium">{selectedLog.entityType}</p>
+                  <p className="text-muted-foreground">{t("columns.entity")}</p>
+                  <p className="mt-1 font-medium">
+                    {selectedLog.entityType === "CONTRACT"
+                      ? t("entities.contract")
+                      : selectedLog.entityType === "APPROVAL"
+                        ? t("entities.approval")
+                        : selectedLog.entityType}
+                  </p>
                 </div>
 
                 <div>
-                  <p className="text-muted-foreground">Entity ID</p>
+                  <p className="text-muted-foreground">
+                    {t("columns.entityId")}
+                  </p>
                   <p className="mt-1 break-all font-mono text-xs">
                     {selectedLog.entityId}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-muted-foreground">Actor ID</p>
+                  <p className="text-muted-foreground">
+                    {t("details.actorId")}
+                  </p>
                   <p className="mt-1 break-all font-mono text-xs">
                     {selectedLog.actorId}
                   </p>
@@ -391,35 +450,39 @@ export default function AuditLogsPage() {
                 {comment && (
                   <div>
                     <p className="mb-2 text-sm text-muted-foreground">
-                      Comment
+                      {t("details.comment")}
                     </p>
                     <div className="rounded-md border bg-muted/40 p-3 text-sm">
-                      {String(comment)}
+                      {comment}
                     </div>
                   </div>
                 )}
 
-                {fromStatus ||
-                  (toStatus && (
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      {fromStatus && (
-                        <div>
-                          <p className="text-muted-foreground">From Status</p>
-                          <p className="mt-1 font-medium">
-                            {String(fromStatus)}
-                          </p>
-                        </div>
-                      )}
-                      {toStatus && (
-                        <div>
-                          <p className="text-muted-foreground">To Status</p>
-                          <p className="mt-1 font-medium">{String(toStatus)}</p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                {(fromStatus || toStatus) && (
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    {fromStatus && (
+                      <div>
+                        <p className="text-muted-foreground">
+                          {t("details.fromStatus")}
+                        </p>
+                        <p className="mt-1 font-medium">{fromStatus}</p>
+                      </div>
+                    )}
+                    {toStatus && (
+                      <div>
+                        <p className="text-muted-foreground">
+                          {t("details.toStatus")}
+                        </p>
+                        <p className="mt-1 font-medium">{toStatus}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div>
-                  <p className="mb-2 text-sm text-muted-foreground">Metadata</p>
+                  <p className="mb-2 text-sm text-muted-foreground">
+                    {t("details.metadata")}
+                  </p>
                   <pre className="max-h-[320px] overflow-auto rounded-md border bg-muted/40 p-4 font-mono text-xs leading-5">
                     {JSON.stringify(selectedLog.metadata, null, 2)}
                   </pre>
@@ -427,7 +490,7 @@ export default function AuditLogsPage() {
               </div>
 
               <div className="text-sm">
-                <p className="text-muted-foreground">Date</p>
+                <p className="text-muted-foreground">{t("columns.date")}</p>
                 <p className="mt-1">{formatDate(selectedLog.createdAt)}</p>
               </div>
             </div>

@@ -1,12 +1,11 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import type { Contract } from "../lib/types";
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "../lib/contract-formatters";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,6 +37,8 @@ import {
   contractPeriodMetadata,
   contractStatusMetadata,
 } from "../lib/contract-metadata";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
 interface ContractDetailsProps {
   id: string;
@@ -67,6 +68,9 @@ function DetailItem({
 
 export function ContractDetails({ id }: ContractDetailsProps) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("ContractDetails");
+  const tFields = useTranslations("ContractFields");
 
   const [contract, setContract] = useState<Contract | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,14 +90,14 @@ export function ContractDetails({ id }: ContractDetailsProps) {
         setContract(data);
       } catch (error) {
         console.error("Failed to load contract:", error);
-        setError("Failed to load contract.");
+        setError(error instanceof Error ? error.message : t("errors.load"));
       } finally {
         setLoading(false);
       }
     }
 
     loadContract();
-  }, [id]);
+  }, [id, t]);
 
   async function handleStatusChange(status: StatusAction) {
     try {
@@ -108,7 +112,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
       if (error instanceof Error) {
         setStatusError(error.message);
       } else {
-        setStatusError("Failed to update contract status.");
+        setStatusError(t("errors.updateStatus"));
       }
     } finally {
       setIsUpdatingStatus(false);
@@ -130,7 +134,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
       if (error instanceof Error) {
         setArchiveError(error.message);
       } else {
-        setArchiveError("Failed to archive contract.");
+        setArchiveError(t("errors.archive"));
       }
 
       setIsDeleting(false);
@@ -172,16 +176,16 @@ export function ContractDetails({ id }: ContractDetailsProps) {
           </div>
 
           <div>
-            <h1 className="text-xl font-semibold">Contract not found</h1>
+            <h1 className="text-xl font-semibold">{t("notFound")}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {error ?? "The requested contract could not be found."}
+              {error ?? t("notFoundDescription")}
             </p>
           </div>
 
           <Link href="/contracts">
             <Button variant="outline">
               <ArrowLeft className="mr-2 size-4" />
-              Back to contracts
+              {t("backToContracts")}
             </Button>
           </Link>
         </div>
@@ -199,7 +203,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
           className="inline-flex w-fit items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="mr-2 size-4" />
-          Back to Contracts
+          {t("backToContracts")}
         </Link>
       </div>
 
@@ -210,7 +214,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
               {contract.contractNumber}
             </p>
             <Badge variant="outline" className={status.className}>
-              {status.label}
+              {tFields(status.label)}
             </Badge>
           </div>
 
@@ -228,37 +232,36 @@ export function ContractDetails({ id }: ContractDetailsProps) {
           <Link href={`/contracts/${contract.id}/edit`}>
             <Button variant="outline">
               <Pencil className="mr-2 size-4" />
-              Edit Contract
+              {t("editContract")}
             </Button>
           </Link>
+
           {["active", "expired", "terminated"].includes(contract.status) && (
             <AlertDialog>
               <AlertDialogTrigger
                 render={
                   <Button variant="outline">
                     <Archive className="mr-2 size-4" />
-                    Archive
+                    {t("archive")}
                   </Button>
                 }
               />
 
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Archive this contract?</AlertDialogTitle>
+                  <AlertDialogTitle>{t("archiveTitle")}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will come <strong>{contract.title}</strong> to the
-                    Archived status. The contract will no longer appear in the
-                    active contract workflow.
+                    {t("archiveDescription")} <strong>{contract.title}</strong>
                   </AlertDialogDescription>
                 </AlertDialogHeader>
 
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleArchive}
                     disabled={isDeleting}
                   >
-                    {isDeleting ? "Archiving..." : "Archive Contract"}
+                    {isDeleting ? t("archiving") : t("archiveContract")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -277,7 +280,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileText className="size-5" />
-            General Information
+            {t("generalInformation")}
           </CardTitle>
         </CardHeader>
 
@@ -285,16 +288,16 @@ export function ContractDetails({ id }: ContractDetailsProps) {
           {contractDetailFieldMetadata.map((field) => (
             <DetailItem
               key={field.name}
-              label={field.label}
+              label={tFields(field.label)}
               value={contract[field.name]}
             />
           ))}
 
           <DetailItem
-            label="Status"
+            label={tFields("status")}
             value={
               <Badge variant="outline" className={status.className}>
-                {status.label}
+                {tFields(status.label)}
               </Badge>
             }
           />
@@ -305,7 +308,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CalendarDays className="size-5" />
-            Contract Period
+            {t("contractPeriod")}
           </CardTitle>
         </CardHeader>
 
@@ -313,7 +316,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
           {contractPeriodMetadata.map((field) => (
             <DetailItem
               key={field.name}
-              label={field.label}
+              label={tFields(field.label)}
               value={contract[field.name]}
             />
           ))}
@@ -324,7 +327,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="size-5" />
-            Audit Information
+            {t("auditInformation")}
           </CardTitle>
         </CardHeader>
 
@@ -332,10 +335,10 @@ export function ContractDetails({ id }: ContractDetailsProps) {
           {contractAuditMetadata.map((field) => (
             <DetailItem
               key={field.name}
-              label={field.label}
+              label={tFields(field.label)}
               value={
                 field.format === "date"
-                  ? formatDate(contract[field.name])
+                  ? formatDate(contract[field.name], locale)
                   : contract[field.name]
               }
             />
@@ -345,7 +348,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Contract Actions</CardTitle>
+          <CardTitle>{t("contractActions")}</CardTitle>
         </CardHeader>
 
         <CardContent className="space-y-4">
@@ -356,7 +359,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
                 onClick={() => handleStatusChange("PENDING")}
                 disabled={isUpdatingStatus}
               >
-                {isUpdatingStatus ? "Updating..." : "Submit for Approval"}
+                {isUpdatingStatus ? t("updating") : t("submitForApproval")}
               </Button>
             )}
 
@@ -365,7 +368,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
                 onClick={() => handleStatusChange("ACTIVE")}
                 disabled={isUpdatingStatus}
               >
-                {isUpdatingStatus ? "Activating..." : "Activate Contract"}
+                {isUpdatingStatus ? t("activating") : t("activateContract")}
               </Button>
             )}
 
@@ -376,7 +379,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
                   onClick={() => handleStatusChange("EXPIRED")}
                   disabled={isUpdatingStatus}
                 >
-                  {isUpdatingStatus ? "Updating..." : "Mark as Expired"}
+                  {isUpdatingStatus ? t("updating") : t("markAsExpired")}
                 </Button>
 
                 <Button
@@ -384,7 +387,7 @@ export function ContractDetails({ id }: ContractDetailsProps) {
                   onClick={() => handleStatusChange("TERMINATED")}
                   disabled={isUpdatingStatus}
                 >
-                  {isUpdatingStatus ? "Updating..." : "Terminate Contract"}
+                  {isUpdatingStatus ? t("updating") : t("terminateContract")}
                 </Button>
               </>
             )}

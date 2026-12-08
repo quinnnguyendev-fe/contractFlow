@@ -66,83 +66,83 @@ export interface ContractAuditMetadata {
 export const contractFormMetadata = [
   {
     name: "contractNumber",
-    label: "Contract Number",
+    label: "contractNumber",
     type: "text",
-    placeholder: "e.g CTR-2026-001",
+    placeholder: "contractNumberPlaceholder",
     required: true,
     readOnlyOnEdit: true,
     validation: {
-      required: "Contract number is required",
+      required: "contractNumberRequired",
     },
   },
   {
     name: "title",
-    label: "Contract Title",
+    label: "contractTitle",
     type: "text",
-    placeholder: "e.g. Software Development Agreement",
+    placeholder: "contractTitlePlaceholder",
     required: true,
     validation: {
-      required: "Contract title is required",
+      required: "contractTitleRequired",
     },
   },
   {
     name: "counterparty",
-    label: "Counterparty",
+    label: "counterparty",
     type: "text",
-    placeholder: "Enter company or partner name",
+    placeholder: "counterpartyPlaceholder",
     required: true,
     validation: {
-      required: "Counterparty is required",
+      required: "counterpartyRequired",
     },
   },
   {
     name: "contractType",
-    label: "Contract Type",
+    label: "contractType",
     type: "text",
-    placeholder: "e.g. Service Agreement",
+    placeholder: "contractTypePlaceholder",
     required: true,
     validation: {
-      required: "Contract type is required",
+      required: "contractTypeRequired",
     },
   },
   {
     name: "value",
-    label: "Contract Value",
+    label: "contractValue",
     type: "number",
-    placeholder: "Enter contract value",
+    placeholder: "contractValuePlaceholder",
     required: true,
     min: 0,
     step: "0.01",
     validation: {
-      required: "Contract value is required",
+      required: "contractValueRequired",
     },
   },
   {
     name: "currency",
-    label: "Currency",
+    label: "currency",
     type: "text",
-    placeholder: "e.g. USD",
+    placeholder: "currencyPlaceholder",
     required: true,
     validation: {
-      required: "Currency is required",
+      required: "currencyRequired",
     },
   },
   {
     name: "startDate",
-    label: "Start Date",
+    label: "startDate",
     type: "date",
     required: true,
     validation: {
-      required: "Start date is required",
+      required: "startDateRequired",
     },
   },
   {
     name: "endDate",
-    label: "End Date",
+    label: "endDate",
     type: "date",
     required: true,
     validation: {
-      required: "End date is required",
+      required: "endDateRequired",
     },
   },
 ] satisfies ContractFieldMetadata[];
@@ -150,44 +150,44 @@ export const contractFormMetadata = [
 export const contractTableMetadata: ContractColumnMetadata[] = [
   {
     key: "contract",
-    label: "Contract",
+    label: "contract",
     className: "max-w-64 pl-5 sm:pl-6",
   },
   {
     key: "counterparty",
-    label: "Counterparty",
+    label: "counterparty",
     className: "max-w-48 truncate",
   },
   {
     key: "status",
-    label: "Status",
+    label: "status",
   },
   {
     key: "value",
-    label: "Contract Value",
+    label: "contractValue",
     align: "right",
     className: "whitespace-nowrap font-medium tabular-nums",
   },
   {
     key: "startDate",
-    label: "Start Date",
+    label: "startDate",
     className: "whitespace-nowrap text-muted-foreground",
   },
   {
     key: "endDate",
-    label: "End Date",
+    label: "endDate",
     className: "whitespace-nowrap pr-5 text-muted-foreground sm:pr-6",
   },
 ];
 
 export const contractStatusOptions = [
-  { label: "All statuses", value: "all" },
-  { label: "Draft", value: "draft" },
-  { label: "Pending", value: "pending" },
-  { label: "Active", value: "active" },
-  { label: "Expired", value: "expired" },
-  { label: "Terminated", value: "terminated" },
-  { label: "Archived", value: "archived" },
+  { label: "allStatuses", value: "all" },
+  { label: "draft", value: "draft" },
+  { label: "pending", value: "pending" },
+  { label: "active", value: "active" },
+  { label: "expired", value: "expired" },
+  { label: "terminated", value: "terminated" },
+  { label: "archived", value: "archived" },
 ] satisfies {
   label: string;
   value: ContractStatus | "all";
@@ -198,47 +198,44 @@ export const contractValidationMetadata: ContractValidationMetadata[] = [
     name: "value",
     rule: "min",
     value: 0,
-    message: "Contract value must be greater than 0",
+    message: "contractValueMinError",
   },
   {
     name: "endDate",
     rule: "dateAfter",
     compareWith: "startDate",
-    message: "End date cannot be before start date",
+    message: "endDateValidationError",
   },
 ];
 
-export const contractStatusMetadata: Record<
-  ContractStatus,
-  ContractStatusMetadata
-> = {
+export const contractStatusMetadata: Record<ContractStatus, ContractStatusMetadata> = {
   draft: {
-    label: "Draft",
+    label: "draft",
     className:
       "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
   },
   pending: {
-    label: "Pending",
+    label: "pending",
     className:
       "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400",
   },
   active: {
-    label: "Active",
+    label: "active",
     className:
       "border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-400",
   },
   expired: {
-    label: "Expired",
+    label: "expired",
     className:
       "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-400",
   },
   terminated: {
-    label: "Terminated",
+    label: "terminated",
     className:
       "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400",
   },
   archived: {
-    label: "Archived",
+    label: "archived",
     className:
       "border-gray-200 bg-gray-50 text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400",
   },
@@ -249,26 +246,26 @@ export const contractValueMetadata: ContractValueMetadata = {
 };
 
 export const contractDetailFieldMetadata: ContractDetailFieldMetadata[] = [
-  { name: "contractNumber", label: "Contract Number" },
-  { name: "title", label: "Contract Title" },
-  { name: "counterparty", label: "Counterparty" },
-  { name: "contractType", label: "Contract Type" },
+  { name: "contractNumber", label: "contractNumber" },
+  { name: "title", label: "contractTitle" },
+  { name: "counterparty", label: "counterparty" },
+  { name: "contractType", label: "contractType" },
 ];
 
 export const contractPeriodMetadata: ContractPeriodMetadata[] = [
-  { name: "startDate", label: "Start Date" },
-  { name: "endDate", label: "End Date" },
+  { name: "startDate", label: "startDate" },
+  { name: "endDate", label: "endDate" },
 ];
 
 export const contractAuditMetadata: ContractAuditMetadata[] = [
   {
     name: "createdAt",
-    label: "Created At",
+    label: "createdAt",
     format: "date",
   },
   {
     name: "updatedAt",
-    label: "Updated At",
+    label: "updatedAt",
     format: "date",
   },
 ];

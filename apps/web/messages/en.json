@@ -1,0 +1,388 @@
+{
+  "Common": {
+    "dashboard": "Dashboard"
+  },
+  "Login": {
+    "title": "Sign in",
+    "description": "Sign in to access ContractFlow",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "loading": "Signing in...",
+    "error": "Invalid email or password"
+  },
+  "Dashboard": {
+    "welcome": "Welcome back",
+    "description": "Manage your contracts and track approval progress.",
+    "viewContracts": "View contracts",
+    "overview": "Overview",
+    "overviewDescription": "A summary of your organization's contract activity.",
+    "activity": "Activity",
+    "activityDescription": "Keep track of your latest contract updates."
+  },
+  "ContractStats": {
+    "unavailable": "Unavailable",
+    "total": {
+      "title": "Total Contracts",
+      "description": "All contracts in your organization"
+    },
+    "active": {
+      "title": "Active Contracts",
+      "description": "Currently active"
+    },
+    "pending": {
+      "title": "Pending Reviews",
+      "description": "Awaiting approval"
+    },
+    "expiringSoon": {
+      "title": "Expiring Soon",
+      "description": "Within the next 30 days"
+    }
+  },
+  "RecentContracts": {
+    "title": "Recent Contracts",
+    "description": "An overview of recently updated contracts.",
+    "viewAll": "View all",
+    "contracts": "Contracts",
+    "counterparty": "Counterparty",
+    "tableStatus": "Status",
+    "endDate": "End Date",
+    "loadError": "Failed to load recent contracts.",
+    "emptyTitle": "No contracts yet.",
+    "emptyDescription": "Create your first contract to get started.",
+    "status": {
+      "active": "Active",
+      "pending": "Pending",
+      "draft": "Draft",
+      "expired": "Expired",
+      "terminated": "Terminated",
+      "archived": "Archived"
+    }
+  },
+  "Contracts": {
+    "title": "Contracts",
+    "description": "Manage and track your organization's contracts.",
+    "createContract": "Create Contract",
+    "loadErrorTitle": "Unable to load contracts",
+    "loadError": "Failed to load contracts. Please try again.",
+    "emptyTitle": "No contracts yet",
+    "emptyDescription": "Create your first contract to start managing your organization's agreements.",
+    "tableTitle": "All Contracts",
+    "tableDescription": "Search, filter and manage your organization's contracts.",
+    "totalCount": "{count} total",
+    "searchPlaceholder": "Search contracts...",
+    "searchLabel": "Search contracts",
+    "statusFilterLabel": "Filter contracts by status",
+    "showingResults": "Showing {start}–{end} of {total} contracts",
+    "clearFilters": "Clear filters",
+    "noResultsTitle": "No contracts found.",
+    "noResultsDescription": "Try changing your search or status filter.",
+    "pageInfo": "Page {current} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "columns": {
+      "contract": "Contract",
+      "counterparty": "Counterparty",
+      "status": "Status",
+      "value": "Value",
+      "startDate": "Start Date",
+      "endDate": "End Date"
+    },
+    "status": {
+      "all": "All statuses",
+      "draft": "Draft",
+      "pending": "Pending",
+      "active": "Active",
+      "expired": "Expired",
+      "terminated": "Terminated",
+      "archived": "Archived"
+    }
+  },
+  "Approvals": {
+    "title": "Approvals",
+    "description": "Review and manage contract approval requests.",
+    "contract": "Contract",
+    "loadingContracts": "Loading contracts...",
+    "noContractsAvailable": "No contracts available",
+    "noContractsTitle": "No contracts available",
+    "noContractsDescription": "There are no contracts available for approval yet.",
+    "contractStatus": "Status",
+    "noApprovalsTitle": "No approval requests",
+    "noApprovalsDescription": "This contract does not have any approval requests yet. Approval requests will appear here once they are created.",
+    "approver": "Approver",
+    "comment": "Comment",
+    "commentPlaceholder": "Add a comment...",
+    "processing": "Processing...",
+    "approve": "Approve",
+    "reject": "Reject",
+    "updatedAt": "Updated {date}",
+    "createApproval": "Create Approval",
+    "createApprovalDescription": "Assign an approver to this pending contract.",
+    "selectApprover": "Select an approver",
+    "noOtherUsers": "No other user available to assign as an approver.",
+    "creating": "Creating...",
+    "contractStatuses": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "active": "Active",
+      "expired": "Expired",
+      "terminated": "Terminated",
+      "archived": "Archived"
+    },
+    "approvalStatuses": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "errors": {
+      "loadContracts": "Failed to load contracts.",
+      "loadUsers": "Failed to load users.",
+      "loadApprovals": "Failed to load approvals.",
+      "approve": "Failed to approve request.",
+      "reject": "Failed to reject request.",
+      "create": "Failed to create approval."
+    }
+  },
+  "Users": {
+    "title": "Users",
+    "description": "Manage organization members and access.",
+    "addUser": "Add User",
+    "createDescription": "Create a new member in your organization.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "role": "Role"
+    },
+    "placeholders": {
+      "name": "Enter full name",
+      "password": "Minimum 8 characters"
+    },
+    "cancel": "Cancel",
+    "creating": "Creating...",
+    "createUser": "Create User",
+    "totalMembers": "Total members",
+    "administrators": "Administrators",
+    "organizationMembers": "Organization Members",
+    "membersDescription": "Users who belong to your organization.",
+    "searchPlaceholder": "Search name, email or role...",
+    "tryAgain": "Try again",
+    "emptyTitle": "No members yet.",
+    "emptyDescription": "Add a user to your organization to get started.",
+    "noResults": "No users match \"{search}\".",
+    "unnamedUser": "Unnamed User",
+    "showingMembers": "Showing {filtered} of {total} members.",
+    "errors": {
+      "load": "Failed to load users",
+      "create": "Failed to create user"
+    }
+  },
+
+  "AuditLogs": {
+    "title": "Audit Logs",
+    "description": "Track important changes and actions across your organization.",
+    "filters": {
+      "action": "Action",
+      "allActions": "All actions",
+      "entity": "Entity",
+      "allEntities": "All entities",
+      "sort": "Sort",
+      "newestFirst": "Newest first",
+      "oldestFirst": "Oldest first",
+      "reset": "RESET"
+    },
+    "actions": {
+      "contractCreated": "Contract Created",
+      "contractUpdated": "Contract Updated",
+      "contractStatusChanged": "Contract Status Changed",
+      "contractArchived": "Contract Archived",
+      "approvalCreated": "Approval Created",
+      "approvalStatusChanged": "Approval Status Changed"
+    },
+    "entities": {
+      "contract": "Contract",
+      "approval": "Approval"
+    },
+    "columns": {
+      "action": "Action",
+      "entity": "Entity",
+      "entityId": "Entity ID",
+      "actor": "Actor",
+      "date": "Date",
+      "details": "Details"
+    },
+    "errors": {
+      "title": "Unable to load audit logs.",
+      "load": "Failed to load audit logs."
+    },
+    "tryAgain": "Try Again",
+    "view": "View",
+    "emptyTitle": "No audit logs found",
+    "emptyDescription": "Try changing your filters or check back later.",
+    "pagination": {
+      "page": "Page",
+      "of": "of",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "detailsTitle": "Audit Log Details",
+    "details": {
+      "actorId": "Actor ID",
+      "comment": "Comment",
+      "fromStatus": "From Status",
+      "toStatus": "To Status",
+      "metadata": "Metadata"
+    }
+  },
+
+  "Settings": {
+    "title": "Settings",
+    "description": "Configure your organization and application preferences.",
+    "organization": {
+      "title": "Organization",
+      "description": "Manage your organization's information.",
+      "loading": "Loading organization settings...",
+      "name": "Organization name",
+      "namePlaceholder": "Enter organization name",
+      "slug": "Organization slug",
+      "slugDescription": "Organization slug cannot be changed",
+      "saving": "Saving...",
+      "save": "Save Changes",
+      "success": "Organization settings saved successfully.",
+      "errors": {
+        "load": "Failed to load organization settings.",
+        "nameRequired": "Organization name is required.",
+        "update": "Failed to update organization settings."
+      }
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "Manage your personal account information.",
+      "loading": "Loading profile...",
+      "name": "Name",
+      "namePlaceholder": "Enter your name",
+      "slug": "Slug",
+      "slugDescription": "Profile slug cannot be changed",
+      "saving": "Saving...",
+      "save": "Save Profile",
+      "success": "Profile updated successfully.",
+      "errors": {
+        "nameRequired": "Name is required.",
+        "update": "Failed to update profile."
+      }
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Customize how ContractFlow looks on your device.",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "themeDescription": "Choose your preferred appearance for ContractFlow."
+    }
+  },
+
+  "ContractDetails": {
+    "loading": "Loading contract...",
+    "notFound": "Contract not found",
+    "notFoundDescription": "The requested contract could not be found.",
+    "backToContracts": "Back to Contracts",
+    "editContract": "Edit Contract",
+    "archive": "Archive",
+    "archiveTitle": "Archive this contract?",
+    "archiveDescription": "This will move this contract to the Archived status. The contract will no longer appear in the active contract workflow.",
+    "cancel": "Cancel",
+    "archiving": "Archiving...",
+    "archiveContract": "Archive Contract",
+    "generalInformation": "General Information",
+    "contractPeriod": "Contract Period",
+    "auditInformation": "Audit Information",
+    "contractActions": "Contract Actions",
+    "updating": "Updating...",
+    "activating": "Activating...",
+    "submitForApproval": "Submit for Approval",
+    "activateContract": "Activate Contract",
+    "markAsExpired": "Mark as Expired",
+    "terminateContract": "Terminate Contract",
+    "errors": {
+      "load": "Failed to load contract.",
+      "updateStatus": "Failed to update contract status.",
+      "archive": "Failed to archive contract."
+    }
+  },
+
+  "ContractFields": {
+    "contractNumber": "Contract Number",
+    "contractTitle": "Contract Title",
+    "counterparty": "Counterparty",
+    "contractType": "Contract Type",
+    "contractValue": "Contract Value",
+    "currency": "Currency",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "status": "Status",
+    "createdAt": "Created At",
+    "updatedAt": "Updated At",
+    "contract": "Contract",
+    "allStatuses": "All statuses",
+    "draft": "Draft",
+    "pending": "Pending",
+    "active": "Active",
+    "expired": "Expired",
+    "terminated": "Terminated",
+    "archived": "Archived"
+  },
+
+  "ContractForm": {
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "creating": "Creating...",
+    "saveChanges": "Save Changes",
+    "createContract": "Create Contract",
+    "errors": {
+      "missingContractId": "Missing contract ID.",
+      "update": "Failed to update contract.",
+      "create": "Failed to create contract."
+    },
+    "placeholders": {
+      "contractNumberPlaceholder": "Enter contract number",
+      "contractTitlePlaceholder": "Enter contract title",
+      "counterpartyPlaceholder": "Enter counterparty name",
+      "contractTypePlaceholder": "Select contract type",
+      "contractValuePlaceholder": "Enter contract value",
+      "currencyPlaceholder": "Select currency"
+    },
+
+    "validation": {
+      "required": "This field is required.",
+      "contractNumberRequired": "Contract number is required.",
+      "contractTitleRequired": "Contract title is required.",
+      "counterpartyRequired": "Counterparty is required.",
+      "contractTypeRequired": "Contract type is required.",
+      "contractValueRequired": "Contract value is required.",
+      "currencyRequired": "Currency is required.",
+      "startDateRequired": "Start date is required.",
+      "endDateRequired": "End date is required.",
+      "contractValueMinError": "Contract value must be greater than 0.",
+      "endDateValidationError": "End date must be after start date."
+    }
+  },
+
+  "EditContract": {
+    "loadError": "Unable to load this contract. Please try again.",
+    "loadErrorTitle": "Unable to load contract",
+    "backToContracts": "Back to contracts",
+    "notFoundTitle": "Contract not found",
+    "notFoundDescription": "The requested contract could not be found.",
+    "loading": "Loading edit contract...",
+    "title": "Edit Contract",
+    "description": "Update the information of this contract"
+  },
+
+  "NewContract": {
+    "title": "Create Contract",
+    "description": "Create a new contract for your organization",
+    "cancel": "Cancel"
+  }
+}

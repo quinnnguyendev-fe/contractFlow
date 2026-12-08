@@ -1,33 +1,50 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Contract } from "../lib/types";
 import { getContracts } from "@/lib/api/contracts";
 import { ContractsTable } from "./contracts-table";
 import { AlertCircle, FileText } from "lucide-react";
 
 export function ContractsList() {
+  const t = useTranslations("Contracts");
+
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadContracts() {
       try {
         setLoading(true);
-        setError(null);
+        setError(false);
 
         const data = await getContracts();
-        setContracts(data);
+
+        if (!cancelled) {
+          setContracts(data);
+        }
       } catch (error) {
         console.error("Failed to load contracts:", error);
-        setError("Failed to load contracts");
+
+        if (!cancelled) {
+          setError(true);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     loadContracts();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (loading) {
@@ -67,15 +84,17 @@ export function ContractsList() {
           </div>
 
           <div>
-            <p className="font-medium">Unable to load contracts</p>
-            <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+            <p className="font-medium">{t("loadErrorTitle")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("loadError")}
+            </p>
           </div>
         </div>
       </div>
     );
   }
 
-  if (contracts.length === 9) {
+  if (contracts.length === 0) {
     return (
       <div className="mt-4 rounded-lg border bg-card p-10">
         <div className="flex flex-col items-center justify-center text-center">
@@ -83,11 +102,10 @@ export function ContractsList() {
             <FileText className="size-6 text-muted-foreground" />
           </div>
 
-          <h2 className="mt-4 font-semibold">No contracts yet</h2>
+          <h2 className="mt-4 font-semibold">{t("emptyTitle")}</h2>
 
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            Create your first contract to start managing your
-            organization&apos;s agreements.
+            {t("emptyDescription")}
           </p>
         </div>
       </div>

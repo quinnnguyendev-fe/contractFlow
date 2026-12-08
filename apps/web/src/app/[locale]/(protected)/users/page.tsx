@@ -17,6 +17,7 @@ import { createUser, getUsers, User, UserRole } from "@/lib/api/users";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { Search, UserPlus, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 
 const roleStyles: Record<UserRole, string> = {
   OWNER: "border-purple-500/30 bg-purple-500/10 text-purple-600",
@@ -26,6 +27,8 @@ const roleStyles: Record<UserRole, string> = {
 };
 
 export default function UsersPage() {
+  const t = useTranslations("Users");
+
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -51,16 +54,14 @@ export default function UsersPage() {
         const data = await getUsers();
         setUsers(data);
       } catch (error) {
-        setError(
-          error instanceof Error ? error.message : "Failed to load users",
-        );
+        setError(error instanceof Error ? error.message : t("errors.load"));
       } finally {
         setLoading(false);
       }
     }
 
     loadUsers();
-  }, []);
+  }, [t]);
 
   const filteredUsers = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -103,9 +104,7 @@ export default function UsersPage() {
       resetForm();
       setOpen(false);
     } catch (err) {
-      setCreateError(
-        err instanceof Error ? err.message : "Failed to create user",
-      );
+      setCreateError(err instanceof Error ? err.message : t("errors.create"));
     } finally {
       setCreating(false);
     }
@@ -115,10 +114,8 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Users</h1>
-          <p className="mt-2 text-muted-foreground">
-            Manage organization members and access.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="mt-2 text-muted-foreground">{t("description")}</p>
         </div>
 
         {canManageUsers && (
@@ -131,31 +128,32 @@ export default function UsersPage() {
           >
             <AlertDialogTrigger render={<Button />}>
               <UserPlus className="mr-2 size-4" />
-              Add User
+              {t("addUser")}
             </AlertDialogTrigger>
 
             <AlertDialogContent size="default">
               <form onSubmit={handleCreateUser}>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Add User</AlertDialogTitle>
+                  <AlertDialogTitle>{t("addUser")}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Create a new member in your organization.
+                    {t("createDescription")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
 
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor="user-name">Name</Label>
+                    <Label htmlFor="user-name">{t("fields.name")}</Label>
                     <Input
                       id="user-name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter full name"
+                      placeholder={t("placeholders.name")}
                       required
                     />
                   </div>
+
                   <div className="space-y-2">
-                    <Label htmlFor="user-email">Email</Label>
+                    <Label htmlFor="user-email">{t("fields.email")}</Label>
                     <Input
                       id="user-email"
                       value={email}
@@ -164,19 +162,23 @@ export default function UsersPage() {
                       required
                     />
                   </div>
+
                   <div className="space-y-2">
-                    <Label htmlFor="user-password">Password</Label>
+                    <Label htmlFor="user-password">
+                      {t("fields.password")}
+                    </Label>
                     <Input
                       id="user-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimum 8 characters"
+                      placeholder={t("placeholders.password")}
                       minLength={8}
                       required
                     />
                   </div>
+
                   <div className="space-y-2">
-                    <Label htmlFor="user-role">Role</Label>
+                    <Label htmlFor="user-role">{t("fields.role")}</Label>
                     <select
                       id="user-role"
                       value={role}
@@ -193,12 +195,13 @@ export default function UsersPage() {
                     <p className="text-sm text-destructive">{createError}</p>
                   )}
                 </div>
+
                 <AlertDialogFooter>
                   <AlertDialogCancel disabled={creating}>
-                    Cancel
+                    {t("cancel")}
                   </AlertDialogCancel>
                   <Button type="submit" disabled={creating}>
-                    {creating ? "Creating..." : "Create User"}
+                    {creating ? t("creating") : t("createUser")}
                   </Button>
                 </AlertDialogFooter>
               </form>
@@ -211,7 +214,7 @@ export default function UsersPage() {
         <div className="rounded-lg border bg-card p-5">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-muted-foreground">
-              Total members
+              {t("totalMembers")}
             </p>
             <Users className="size-4 text-muted-foreground" />
           </div>
@@ -222,7 +225,7 @@ export default function UsersPage() {
 
         <div className="rounded-lg border bg-card p-5">
           <p className="text-sm font-medium text-muted-foreground">
-            Administrators
+            {t("administrators")}
           </p>
           <p className="mt-2 text-2xl font-bold tabular-nums">
             {loading
@@ -237,9 +240,9 @@ export default function UsersPage() {
       <div className="overflow-hidden rounded-lg border bg-card">
         <div className="flex flex-col gap-4 border-b px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-semibold">Organization Members</h2>
+            <h2 className="font-semibold">{t("organizationMembers")}</h2>
             <p className="text-sm text-muted-foreground">
-              Users who belong to your organization.
+              {t("membersDescription")}
             </p>
           </div>
 
@@ -248,7 +251,7 @@ export default function UsersPage() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, email or role..."
+              placeholder={t("searchPlaceholder")}
               className="pl-9"
             />
           </div>
@@ -277,7 +280,7 @@ export default function UsersPage() {
               size="sm"
               onClick={() => window.location.reload()}
             >
-              Try again
+              {t("tryAgain")}
             </Button>
           </div>
         )}
@@ -285,9 +288,9 @@ export default function UsersPage() {
         {!loading && !error && users.length === 0 && (
           <div className="px-6 py-12 text-center">
             <Users className="mx-auto size-10 text-muted-foreground" />
-            <p className="mt-3 font-medium">No members yet.</p>
+            <p className="mt-3 font-medium">{t("emptyTitle")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Add a user to your organization to get started.
+              {t("emptyDescription")}
             </p>
           </div>
         )}
@@ -297,7 +300,7 @@ export default function UsersPage() {
           users.length > 0 &&
           filteredUsers.length === 0 && (
             <div className="px-6 py-12 text-center text-sm text-muted-foreground">
-              No users match "{search}".
+              {t("noResults", { search })}
             </div>
           )}
 
@@ -319,7 +322,7 @@ export default function UsersPage() {
 
                   <div className="min-w-0">
                     <p className="truncate font-medium">
-                      {user.name?.trim() || "Unnamed User"}
+                      {user.name?.trim() || t("unnamedUser")}
                     </p>
                     <p className="truncate text-sm text-muted-foreground">
                       {user.email}
@@ -339,7 +342,10 @@ export default function UsersPage() {
 
         {!loading && !error && users.length > 0 && (
           <div className="border-t px-6 py-3 text-xs text-muted-foreground">
-            Showing {filteredUsers.length} of {users.length} members.
+            {t("showingMembers", {
+              filtered: filteredUsers.length,
+              total: users.length,
+            })}
           </div>
         )}
       </div>
