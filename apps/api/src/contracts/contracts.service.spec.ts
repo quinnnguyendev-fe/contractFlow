@@ -100,8 +100,8 @@ describe('ContractsService', () => {
     it('should return paginated contracts', async () => {
       const contracts = [{ id: 'contract-1', title: 'Test contract' }];
 
-      (prismaMock.contract.count.mockResolvedValue(25),
-        prismaMock.contract.findMany.mockResolvedValue(contracts));
+      prismaMock.contract.count.mockResolvedValue(25);
+      prismaMock.contract.findMany.mockResolvedValue(contracts);
 
       const result = await service.findAll('user-1', {
         page: 2,

@@ -22,25 +22,32 @@ export function NotificationsPopover() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  async function fetchNotifications() {
-    try {
-      setError(null);
-
-      const response = await getNotifications();
-
-      setNotifications(response.data);
-      setUnreadCount(response.meta.unreadCount);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load notifications",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    void fetchNotifications();
+    let cancelled = false;
+
+    getNotifications()
+      .then((response) => {
+        if (cancelled) return;
+
+        setNotifications(response.data);
+        setUnreadCount(response.meta.unreadCount);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+
+        setError(
+          err instanceof Error ? err.message : "Failed to load notifications",
+        );
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function handleMarkAsRead(id: string) {

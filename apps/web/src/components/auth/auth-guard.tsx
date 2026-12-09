@@ -1,28 +1,43 @@
-"use client"
+"use client";
+
+import { type ReactNode, useEffect, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react"
 
 type AuthGuardProps = {
-    children: ReactNode
+  children: ReactNode;
+};
+
+function subscribe(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
 }
-export function AuthGuard({children}: AuthGuardProps) {
-    const router = useRouter()
-    const pathname = usePathname();
-    const [authenticated, setAuthenticated] = useState<boolean>(false)
 
-    useEffect(() => {
-      const token = localStorage.getItem("accessToken");
+function getSnapshot() {
+  return Boolean(localStorage.getItem("accessToken"));
+}
 
-      if (!token) {
-        const locale = pathname.split("/")[1] || "en";
-        router.replace(`/${locale}/login`);
-        return;
-      }
+function getServerSnapshot() {
+  return null;
+}
 
-      setAuthenticated(true);
-    }, [router, pathname]);
+export function AuthGuard({ children }: AuthGuardProps) {
+  const router = useRouter();
+  const pathname = usePathname();
 
-    if(!authenticated) return null
+  const authenticated = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 
-    return <>{children}</>
+  useEffect(() => {
+    if (authenticated === false) {
+      const locale = pathname.split("/")[1] || "en";
+      router.replace(`/${locale}/login`);
+    }
+  }, [authenticated, pathname, router]);
+
+  if (authenticated !== true) return null;
+
+  return <>{children}</>;
 }

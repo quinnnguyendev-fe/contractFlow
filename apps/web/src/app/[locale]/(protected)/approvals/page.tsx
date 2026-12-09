@@ -29,6 +29,7 @@ export default function ApprovalsPage() {
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [selectedContractId, setSelectedContractId] = useState("");
   const [approvals, setApprovals] = useState<Approval[]>([]);
+
   const [loadingContracts, setLoadingContracts] = useState(true);
   const [loadingApprovals, setLoadingApprovals] = useState(false);
   const [error, setError] = useState("");
@@ -42,7 +43,6 @@ export default function ApprovalsPage() {
   const [approvalComments, setApprovalComments] = useState<
     Record<string, string>
   >({});
-  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
 
   useEffect(() => {
     async function loadContracts() {
@@ -78,10 +78,9 @@ export default function ApprovalsPage() {
   }, [t]);
 
   useEffect(() => {
-    if (!selectedContractId) {
-      setApprovals([]);
-      return;
-    }
+    if (!selectedContractId) return;
+
+    let cancelled = false;
 
     async function loadApprovals() {
       setLoadingApprovals(true);
@@ -89,26 +88,35 @@ export default function ApprovalsPage() {
 
       try {
         const data = await getContractApprovals(selectedContractId);
-        setApprovals(data);
+
+        if (!cancelled) {
+          setApprovals(data);
+        }
       } catch (error) {
-        setError(
-          error instanceof Error ? error.message : t("errors.loadApprovals"),
-        );
+        if (!cancelled) {
+          setError(
+            error instanceof Error ? error.message : t("errors.loadApprovals"),
+          );
+        }
       } finally {
-        setLoadingApprovals(false);
+        if (!cancelled) {
+          setLoadingApprovals(false);
+        }
       }
     }
 
-    loadApprovals();
+    void loadApprovals();
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedContractId, t]);
 
   const selectedContract = contracts.find(
     (contract) => contract.id === selectedContractId,
   );
 
-  useEffect(() => {
-    setCurrentUser(getCurrentUser());
-  }, []);
+  const [currentUser] = useState<CurrentUser | null>(() => getCurrentUser());
 
   function formatDate(date: Date | string) {
     const parsedDate = new Date(date);

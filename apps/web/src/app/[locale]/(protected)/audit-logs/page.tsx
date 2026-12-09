@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { getAuditLogs, type AuditLog } from "@/lib/api/audit-logs";
 import {
@@ -93,31 +93,50 @@ export default function AuditLogsPage() {
     }
   }
 
-  async function loadAuditLogs() {
-    try {
-      setLoading(true);
-      setError(null);
+  const loadAuditLogs = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        setLoading(true);
+        setError(null);
 
-      const response = await getAuditLogs({
-        action: action || undefined,
-        entityType: entityType || undefined,
-        sortOrder,
-        page,
-        limit: 10,
-      });
+        const response = await getAuditLogs({
+          action: action || undefined,
+          entityType: entityType || undefined,
+          sortOrder,
+          page,
+          limit: 10,
+        });
 
-      setLogs(response.data);
-      setTotalPages(response.meta.totalPages);
-    } catch {
-      setError(t("errors.load"));
-    } finally {
-      setLoading(false);
-    }
-  }
+        if (signal?.aborted) return;
+
+        setLogs(response.data);
+        setTotalPages(response.meta.totalPages);
+      } catch {
+        if (!signal?.aborted) {
+          setError(t("errors.load"));
+        }
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
+      }
+    },
+    [action, entityType, sortOrder, page, t],
+  );
 
   useEffect(() => {
-    loadAuditLogs();
-  }, [action, entityType, sortOrder, page]);
+    const controller = new AbortController();
+
+    void Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        return loadAuditLogs(controller.signal);
+      }
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [loadAuditLogs]);
 
   const metadata = selectedLog?.metadata;
 
@@ -248,7 +267,7 @@ export default function AuditLogsPage() {
 
           <button
             type="button"
-            onClick={loadAuditLogs}
+            onClick={() => void loadAuditLogs()}
             className="mt-4 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted"
           >
             {t("tryAgain")}
